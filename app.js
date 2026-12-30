@@ -97,4 +97,7 @@
   document.querySelectorAll(".overlay").forEach(modal=>modal.addEventListener("click",event=>{if(event.target===modal)closeModal(modal.id);}));
   document.addEventListener("keydown",event=>{if(event.key==="Escape")document.querySelectorAll(".overlay.open").forEach(modal=>closeModal(modal.id));});
   renderHome();
+  if ("serviceWorker" in navigator && location.protocol !== "file:") {
+    window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
+  }
 })();
