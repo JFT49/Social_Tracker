@@ -1,13 +1,15 @@
 "use strict";
 
-const CACHE_NAME = "social-tracker-shell-v1";
+const CACHE_NAME = "social-tracker-shell-v2";
 const APP_SHELL = [
   "./",
   "./index.html",
   "./styles.css",
   "./app.js",
   "./manifest.webmanifest",
-  "./icon.svg"
+  "./icon.svg",
+  "./icon-192.svg",
+  "./icon-512.svg"
 ];
 
 self.addEventListener("install", event => {
