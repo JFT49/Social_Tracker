@@ -4,7 +4,15 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f4f6fb">
+  <meta name="description" content="Un carnet privé pour garder le fil avec les personnes qui comptent.">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Social Tracker">
   <title>Social Tracker — Les liens qui comptent</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./icon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -18,7 +26,6 @@
     <div class="brandText"><span class="brandName">Social Tracker</span><span class="brandSub">Les liens qui comptent</span></div>
     <div class="topSpacer"></div><span class="privatePill"><span></span> Privé</span>
   </header>
-
   <section id="homeView">
     <section class="welcome">
       <div class="welcomeCopy"><div class="kicker">VOTRE CARNET DE LIENS</div>
@@ -34,7 +41,6 @@
       <div class="peopleList" id="peopleList"></div>
     </section>
   </section>
-
   <section class="detailPage hidden" id="detailView">
     <div class="profileHeader"><div class="profileAvatar" id="detailAvatar"></div><div class="profileCopy"><div class="kicker">FICHE PERSONNELLE</div><h1 id="detailName"></h1><p id="detailBirth"></p></div></div>
     <div class="detailStats"><div><span>INTERACTIONS</span><strong id="interactionCount">0</strong></div><div><span>DERNIER CONTACT</span><strong id="lastDays">—</strong></div><div><span>DEPUIS</span><strong id="lastDate">À venir</strong></div></div>
@@ -43,7 +49,6 @@
   </section>
   <footer class="footer"><svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"/></svg> Fait pour entretenir les liens qui comptent.</footer>
 </main>
-
 <div class="overlay" id="personModal" role="dialog" aria-modal="true" aria-hidden="true">
   <form class="dialog" id="personForm"><div class="dialogTop"><div><div class="kicker">AGRANDIR VOTRE CERCLE</div><h2>Nouveau suivi</h2></div><button type="button" class="iconButton" data-close="personModal" aria-label="Fermer">×</button></div>
     <label>Prénom<input id="firstName" required maxlength="70" placeholder="Ex. Camille"></label>
@@ -62,4 +67,9 @@
   </form>
 </div>
 <script src="app.js" defer></script>
+<script>
+  if ("serviceWorker" in navigator && location.protocol === "https:") {
+    window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(error => console.warn("Service worker non enregistré :", error)));
+  }
+</script>
 </body></html>
