@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#172554">
+  <meta name="description" content="Gardez le lien avec les personnes qui comptent.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E💬%3C/text%3E%3C/svg%3E">
+  <title>Social Tracker</title>
+  <style>
+    :root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#172033;background:#f4f6fb;font-synthesis:none}
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;background:linear-gradient(180deg,#eaf0ff 0,#f6f7fb 250px)}
+    button,input,select{font:inherit}button{cursor:pointer}
+    .app{max-width:720px;margin:auto;padding:calc(22px + env(safe-area-inset-top)) 18px calc(36px + env(safe-area-inset-bottom))}
+    header{display:flex;align-items:center;gap:12px;margin:4px 0 26px}.logo{width:46px;height:46px;border-radius:15px;background:#172554;color:white;display:grid;place-items:center;font-size:23px;box-shadow:0 8px 18px #17255430}
+    h1{font-size:23px;margin:0;letter-spacing:-.6px}header p{margin:3px 0 0;color:#65708a;font-size:13px}
+    .hero{background:#172554;color:white;border-radius:24px;padding:24px 22px;margin-bottom:24px;box-shadow:0 14px 35px #17255422}
+    .eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:1.5px;color:#b9c9ff;font-weight:700}.hero h2{font-size:25px;line-height:1.2;margin:9px 0 8px;letter-spacing:-.7px}.hero p{font-size:14px;color:#d4defb;margin:0 0 19px}
+    .primary{border:0;border-radius:13px;padding:13px 18px;background:#fff;color:#172554;font-weight:750;box-shadow:0 4px 12px #00000012}.primary.dark{background:#3158c9;color:white;width:100%}.primary:active,.person:active{transform:scale(.99)}
+    .section-head{display:flex;justify-content:space-between;align-items:center;margin:0 2px 12px}.section-head h2{font-size:17px;margin:0}.count{font-size:12px;color:#7a849a;background:#e8ebf3;padding:5px 9px;border-radius:20px}
+    .people{display:grid;gap:11px}.person{display:flex;align-items:center;gap:13px;width:100%;text-align:left;background:white;border:1px solid #e8ebf2;border-radius:17px;padding:14px;box-shadow:0 4px 14px #1c2b5010;color:inherit}
+    .avatar{width:44px;height:44px;flex:0 0 44px;border-radius:14px;background:#e8edff;color:#3158c9;display:grid;place-items:center;font-weight:800;font-size:16px}.person-main{min-width:0;flex:1}.person-name{font-weight:750;font-size:15px}.person-sub{font-size:12px;color:#7b8498;margin-top:4px}.days{text-align:right;min-width:64px}.days strong{display:block;font-size:20px;color:#3158c9;line-height:1.1}.days span{font-size:10px;color:#8790a3}
+    .empty{background:#fff;border:1px dashed #cbd2e2;border-radius:18px;padding:28px 18px;text-align:center;color:#78839a}.empty .emoji{font-size:28px}.empty strong{display:block;color:#27324b;margin:8px 0 4px}.empty p{font-size:13px;margin:0}
+    .back{border:0;background:transparent;color:#53617c;padding:8px 0;font-weight:650;margin-bottom:13px}.detail-title{display:flex;align-items:center;gap:13px;margin-bottom:20px}.detail-title h2{font-size:22px;margin:0}.detail-title p{margin:4px 0 0;color:#758099;font-size:13px}
+    .panel{background:white;border:1px solid #e8ebf2;border-radius:18px;padding:17px;margin-bottom:18px}.panel h3{margin:0 0 13px;font-size:15px}.interaction{display:flex;align-items:flex-start;gap:12px;padding:13px 0;border-top:1px solid #edf0f5}.interaction:first-of-type{border-top:0}.kind{width:38px;height:38px;border-radius:12px;background:#eef2ff;display:grid;place-items:center;font-size:18px;flex:0 0 38px}.int-main{flex:1;min-width:0}.int-title{font-weight:700;font-size:14px}.int-meta{font-size:12px;color:#7c879c;margin-top:4px}.occasion{font-size:13px;color:#4b5872;margin-top:5px;overflow-wrap:anywhere}
+    .modal{position:fixed;inset:0;background:#101a35a6;display:none;align-items:flex-end;justify-content:center;padding:16px;z-index:5}.modal.open{display:flex}.sheet{background:#fff;border-radius:24px 24px 18px 18px;padding:22px;width:100%;max-width:520px;max-height:92vh;overflow:auto;box-shadow:0 18px 60px #0003}.sheet-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:17px}.sheet h2{font-size:19px;margin:0}.close{border:0;background:#f0f2f7;border-radius:50%;width:34px;height:34px;font-size:20px;color:#536078}
+    label{display:block;font-size:12px;font-weight:700;color:#56617a;margin:13px 0 6px}input,select{width:100%;border:1px solid #dce1eb;background:#fbfcfe;border-radius:11px;padding:12px 13px;color:#1d2942;outline:none}input:focus,select:focus{border-color:#6e8ce7;box-shadow:0 0 0 3px #3158c91a}.form-actions{display:flex;gap:9px;margin-top:20px}.secondary{border:1px solid #dce1eb;background:#fff;border-radius:12px;padding:12px 16px;color:#59657d;font-weight:650}.form-actions .primary{flex:1}
+    .hidden{display:none!important}.hint{font-size:11px;color:#8992a4;margin-top:5px}.footer{text-align:center;color:#9aa2b2;font-size:11px;margin-top:25px}
+    @media(min-width:600px){.modal{align-items:center}.sheet{border-radius:24px}.hero{padding:27px 28px}}
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header><div class="logo">💬</div><div><h1>Social Tracker</h1><p>Entretenez les liens qui comptent.</p></div></header>
+    <section id="home">
+      <div class="hero"><div class="eyebrow">Vos relations, en conscience</div><h2>Ne perdez pas le fil.</h2><p>Retrouvez vos contacts et gardez une trace de vos échanges.</p><button class="primary" id="newPersonBtn">＋ Nouveau suivi</button></div>
+      <div class="section-head"><h2>Personnes suivies</h2><span class="count" id="peopleCount">0 personne</span></div>
+      <div class="people" id="peopleList"></div>
+    </section>
+    <section id="detail" class="hidden">
+      <button class="back" id="backBtn">← Tous les suivis</button>
+      <div class="detail-title"><div class="avatar" id="detailAvatar"></div><div><h2 id="detailName"></h2><p id="detailBirth"></p></div></div>
+      <button class="primary dark" id="newInteractionBtn">＋ Nouvelle interaction</button>
+      <div class="section-head" style="margin-top:24px"><h2>Historique des interactions</h2><span class="count" id="interactionCount">0</span></div>
+      <div class="panel" id="interactionList"></div>
+    </section>
+    <div class="footer">Social Tracker · Vos données restent sur cet appareil.</div>
+  </main>
+
+  <div class="modal" id="personModal" role="dialog" aria-modal="true" aria-labelledby="personModalTitle">
+    <form class="sheet" id="personForm"><div class="sheet-head"><h2 id="personModalTitle">Nouveau suivi</h2><button type="button" class="close" data-close="personModal" aria-label="Fermer">×</button></div>
+      <label for="firstName">Prénom</label><input id="firstName" name="firstName" autocomplete="given-name" required maxlength="70" placeholder="Ex. Camille">
+      <label for="lastName">Nom</label><input id="lastName" name="lastName" autocomplete="family-name" required maxlength="70" placeholder="Ex. Martin">
+      <label for="birthDate">Date de naissance <span style="font-weight:400;color:#929bad">(facultative)</span></label><input id="birthDate" name="birthDate" type="date">
+      <div class="form-actions"><button type="button" class="secondary" data-close="personModal">Annuler</button><button class="primary dark" type="submit">Enregistrer</button></div>
+    </form>
+  </div>
+  <div class="modal" id="interactionModal" role="dialog" aria-modal="true" aria-labelledby="interactionModalTitle">
+    <form class="sheet" id="interactionForm"><div class="sheet-head"><h2 id="interactionModalTitle">Nouvelle interaction</h2><button type="button" class="close" data-close="interactionModal" aria-label="Fermer">×</button></div>
+      <label for="interactionDate">Date</label><input id="interactionDate" type="date" required>
+      <label for="interactionType">Type d'interaction</label><select id="interactionType" required><option value="appel">📞 Appel</option><option value="message">💬 Message</option><option value="rencontre">🤝 Rencontre</option></select>
+      <label for="duration">Temps de l'interaction (minutes)</label><input id="duration" type="number" min="0" max="100000" step="1" value="0" required>
+      <label for="occasion">Occasion / désignation</label><input id="occasion" maxlength="160" required placeholder="Ex. Prendre des nouvelles">
+      <div class="form-actions"><button type="button" class="secondary" data-close="interactionModal">Annuler</button><button class="primary dark" type="submit">Enregistrer</button></div>
+    </form>
+  </div>
+  <script>
+    const STORAGE_KEY = "social-tracker-v1";
+    const $ = id => document.getElementById(id);
+    let people = loadPeople();
+    let selectedId = null;
+    function loadPeople(){try{const data=JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]");return Array.isArray(data)?data:[]}catch{return[]}}
+    function save(){localStorage.setItem(STORAGE_KEY,JSON.stringify(people))}
+    function today(){const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-")}
+    function dateValue(value){if(!value)return null;const [y,m,d]=value.split("-").map(Number);return new Date(y,m-1,d)}
+    function formatDate(value){const d=dateValue(value);return d?new Intl.DateTimeFormat("fr-FR",{day:"numeric",month:"long",year:"numeric"}).format(d):"Date inconnue"}
+    function daysSince(value){const d=dateValue(value);if(!d)return null;const now=dateValue(today());return Math.max(0,Math.floor((now-d)/86400000))}
+    function lastInteraction(person){return (person.interactions||[]).slice().sort((a,b)=>b.date.localeCompare(a.date))[0]||null}
+    function initials(p){return ((p.firstName||"?")[0]+(p.lastName||"")[0]).toLocaleUpperCase("fr-FR")}
+    function escapeHtml(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+    function renderHome(){
+      $("peopleCount").textContent=people.length+" "+(people.length===1?"personne":"personnes");
+      const sorted=people.slice().sort((a,b)=>a.firstName.localeCompare(b.firstName,"fr"));
+      $("peopleList").innerHTML=sorted.length?sorted.map(p=>{const last=lastInteraction(p);const days=last?daysSince(last.date):null;return '<button class="person" data-person="'+escapeHtml(p.id)+'"><span class="avatar">'+escapeHtml(initials(p))+'</span><span class="person-main"><span class="person-name">'+escapeHtml(p.firstName+" "+p.lastName)+'</span><span class="person-sub">'+(last?'Dernier échange : '+formatDate(last.date):'Aucune interaction enregistrée')+'</span></span><span class="days"><strong>'+(days===null?'—':days)+'</strong><span>'+(days===null?'jour':'jour'+(days>1?'s':'') )+'</span></span></button>'}).join(""):'<div class="empty"><div class="emoji">👋</div><strong>Votre liste est encore vide</strong><p>Ajoutez une personne pour commencer à suivre vos échanges.</p></div>';
+      $("peopleList").querySelectorAll("[data-person]").forEach(el=>el.addEventListener("click",()=>openPerson(el.dataset.person)));
+    }
+    function openPerson(id){selectedId=id;const p=people.find(x=>x.id===id);if(!p)return;$("home").classList.add("hidden");$("detail").classList.remove("hidden");$("detailAvatar").textContent=initials(p);$("detailName").textContent=p.firstName+" "+p.lastName;$("detailBirth").textContent=p.birthDate?"Né(e) le "+formatDate(p.birthDate):"Date de naissance non renseignée";renderInteractions(p);window.scrollTo(0,0)}
+    function renderInteractions(p){const items=(p.interactions||[]).slice().sort((a,b)=>b.date.localeCompare(a.date));$("interactionCount").textContent=String(items.length);$("interactionList").innerHTML=items.length?items.map(i=>{const icons={appel:"📞",message:"💬",rencontre:"🤝"};const types={appel:"Appel",message:"Message",rencontre:"Rencontre"};return '<div class="interaction"><div class="kind">'+icons[i.type]+'</div><div class="int-main"><div class="int-title">'+types[i.type]+' · '+formatDate(i.date)+'</div><div class="int-meta">'+Number(i.duration||0)+' min</div><div class="occasion">'+escapeHtml(i.occasion)+'</div></div></div>'}).join(""):'<div class="empty" style="border:0;padding:20px 8px"><div class="emoji">🗓️</div><strong>Aucune interaction</strong><p>Enregistrez votre premier échange avec cette personne.</p></div>'}
+    function showModal(id){$(id).classList.add("open");const first=$(id).querySelector("input,select");if(first)first.focus()}
+    function closeModal(id){$(id).classList.remove("open")}
+    $("newPersonBtn").addEventListener("click",()=>{$("personForm").reset();showModal("personModal")});
+    $("backBtn").addEventListener("click",()=>{$("detail").classList.add("hidden");$("home").classList.remove("hidden");renderHome();window.scrollTo(0,0)});
+    $("newInteractionBtn").addEventListener("click",()=>{$("interactionForm").reset();$("interactionDate").value=today();$("duration").value="0";showModal("interactionModal")});
+    $("personForm").addEventListener("submit",e=>{e.preventDefault();const firstName=$("firstName").value.trim(),lastName=$("lastName").value.trim(),birthDate=$("birthDate").value;if(!firstName||!lastName)return;if(birthDate&&birthDate>today()){$("birthDate").setCustomValidity("La date ne peut pas être dans le futur.");$("birthDate").reportValidity();return}$("birthDate").setCustomValidity("");const p={id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),firstName,lastName,birthDate,interactions:[]};people.push(p);save();closeModal("personModal");renderHome()});
+    $("birthDate").addEventListener("input",()=>$("birthDate").setCustomValidity(""));
+    $("interactionForm").addEventListener("submit",e=>{e.preventDefault();const p=people.find(x=>x.id===selectedId);if(!p)return;const date=$("interactionDate").value;if(date>today()){$("interactionDate").setCustomValidity("La date ne peut pas être dans le futur.");$("interactionDate").reportValidity();return}$("interactionDate").setCustomValidity("");p.interactions=p.interactions||[];p.interactions.push({id:String(Date.now()),date,type:$("interactionType").value,duration:Number($("duration").value),occasion:$("occasion").value.trim()});save();closeModal("interactionModal");openPerson(selectedId)});
+    $("interactionDate").addEventListener("input",()=>$("interactionDate").setCustomValidity(""));
+    document.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",()=>closeModal(b.dataset.close)));
+    document.querySelectorAll(".modal").forEach(m=>m.addEventListener("click",e=>{if(e.target===m)closeModal(m.id)}));
+    document.addEventListener("keydown",e=>{if(e.key==="Escape")document.querySelectorAll(".modal.open").forEach(m=>closeModal(m.id))});
+    if("serviceWorker" in navigator && location.protocol!=="file:"){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}))}
+    renderHome();
+  </script>
+</body>
+</html>
