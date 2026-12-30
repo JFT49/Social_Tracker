@@ -30,6 +30,8 @@ Les données sont enregistrées localement dans le navigateur de l'appareil. Ell
 
 ## Structure
 
-- `index.html` : interface, styles et logique de l'application.
+- `index.html` : structure HTML de l'application.
+- `styles.css` : présentation et styles responsives.
+- `app.js` : logique interactive et stockage local.
 - `manifest.webmanifest` : métadonnées PWA.
 - `sw.js` : cache hors ligne.
