@@ -1,0 +1,12 @@
+{
+  "name": "Social Tracker",
+  "short_name": "Social Tracker",
+  "description": "Gardez une trace de vos interactions et entretenez vos relations.",
+  "lang": "fr-FR",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f6fb",
+  "theme_color": "#172554",
+  "icons": []
+}
