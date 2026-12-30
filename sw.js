@@ -1,6 +1,6 @@
 "use strict";
 
-const CACHE_NAME = "social-tracker-shell-v2";
+const CACHE_NAME = "social-tracker-shell-v3";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -9,7 +9,9 @@ const APP_SHELL = [
   "./manifest.webmanifest",
   "./icon.svg",
   "./icon-192.svg",
-  "./icon-512.svg"
+  "./icon-512.svg",
+  "./icon-192.png",
+  "./icon-512.png"
 ];
 
 self.addEventListener("install", event => {
