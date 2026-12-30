@@ -71,7 +71,14 @@
     <p class="settingsDescription">Conservez une copie de votre carnet de liens sur votre appareil.</p>
     <div class="settingsSummary"><span>Personnes enregistrées</span><strong id="settingsPeopleCount">0</strong></div>
     <button class="primaryButton fullButton" id="exportBtn" type="button"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/></svg> Exporter toutes les données (.json)</button>
-    <p class="settingsFootnote">Le fichier contient les personnes suivies et l'ensemble de leurs interactions. Il est enregistré dans les téléchargements de votre appareil.</p>
+    <p class="settingsFootnote">Le fichier contient les personnes suivies et l'ensemble de leurs interactions. Il est enregistré dans les téléchargements de votre appareil.</p><p class="exportStatus" id="exportStatus" role="status" aria-live="polite"></p>
+  </section>
+</div>
+<div class="overlay" id="deleteConfirmModal" role="dialog" aria-modal="true" aria-hidden="true">
+  <section class="dialog deleteConfirmDialog">
+    <div class="dialogTop"><div><div class="kicker">GESTION DU CARNET</div><h2>Supprimer cette personne ?</h2></div><button type="button" class="iconButton" data-close="deleteConfirmModal" aria-label="Fermer">×</button></div>
+    <p class="settingsDescription" id="deleteConfirmText">Cette suppression est définitive.</p>
+    <div class="deleteConfirmActions"><button class="secondaryButton" id="cancelDeleteBtn" type="button">Annuler</button><button class="dangerButton" id="confirmDeleteBtn" type="button">Supprimer</button></div>
   </section>
 </div>
 <script src="app.js" defer></script>
