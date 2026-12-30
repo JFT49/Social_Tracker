@@ -1,37 +1,37 @@
 # Social Tracker
 
-Application web progressive (PWA), pensée pour smartphone, en français.
+Application web responsive en HTML, CSS et JavaScript natifs, reconstruite à partir de l'interface et des fonctionnalités de référence du projet Floot.
 
-## Fonctionnalités
+## Lancer et tester
 
-- Création et consultation de fiches personnes (prénom, nom, date de naissance facultative).
-- Historique des interactions : date, type (appel, message, rencontre), durée en minutes et occasion.
-- Compteur du nombre de jours depuis la dernière interaction sur la page d'accueil.
-- Stockage local dans le navigateur via `localStorage`.
-- Mise en cache pour une utilisation hors connexion après le premier chargement.
+Le site est statique : aucun serveur applicatif ni compilation n'est nécessaire. Ouvrir `index.html` ou lancer un serveur local :
 
-## Lancer l'application
-
-Ouvrir le dépôt avec GitHub Pages (Settings → Pages → Deploy from a branch → `main` / `/(root)`), ou servir les fichiers avec un serveur HTTP local.
-
-Pour tester localement :
 ```bash
 python -m http.server 8000
 ```
+
 Puis ouvrir http://localhost:8000.
 
-## Installer sur smartphone
+## GitHub Pages
 
-Une fois publiée en HTTPS, ouvrir l'adresse dans Safari (iOS) ou Chrome (Android), puis utiliser « Ajouter à l'écran d'accueil » / « Installer l'application ».
+Dans GitHub : **Settings → Pages → Build and deployment → Deploy from a branch**, choisir la branche `main` et le dossier `/(root)`. Le fichier `index.html` à la racine est le point d'entrée.
 
-## Données et confidentialité
+## Fonctionnalités
 
-Les données sont enregistrées localement dans le navigateur de l'appareil. Elles ne sont pas synchronisées entre appareils et peuvent être perdues si les données du navigateur sont effacées. Prévoir une sauvegarde avant de changer d'appareil.
+- Ajout de personnes : prénom, nom et date de naissance facultative.
+- Liste alphabétique, recherche et nombre de jours depuis le dernier échange.
+- Fiche individuelle, statistiques et historique des interactions.
+- Enregistrement de la date, du type (appel, message, rencontre), de la durée et d'une désignation.
+- Interface responsive pensée en priorité pour les écrans de smartphone.
+- Stockage local dans le navigateur, sans compte ni transmission à un serveur.
 
-## Structure
+## Données locales
 
-- `index.html` : structure HTML de l'application.
-- `styles.css` : présentation et styles responsives.
-- `app.js` : logique interactive et stockage local.
-- `manifest.webmanifest` : métadonnées PWA.
-- `sw.js` : cache hors ligne.
+La clé de stockage `social-tracker-people-v1` est conservée pour rester compatible avec les données créées par la version Floot sur le même navigateur et le même appareil. Les données ne sont pas synchronisées entre appareils. Effacer les données du navigateur peut les supprimer.
+
+## Fichiers
+
+- `index.html` : structure et formulaires.
+- `styles.css` : identité visuelle et adaptation aux écrans.
+- `app.js` : interactions, rendu et persistance locale.
+- `manifest.webmanifest`, `sw.js` : ressources PWA existantes du dépôt.
