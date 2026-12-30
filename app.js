@@ -2,7 +2,7 @@
   "use strict";
   const STORAGE_KEY = "social-tracker-v2";
   const $ = id => document.getElementById(id);
-  const state = { people: loadPeople(), selectedId: null, search: "" };
+  const state = { people: loadPeople(), selectedId: null, search: "", pendingDeleteId: null };
   const labels = { appel: "Appel", message: "Message", rencontre: "Rencontre" };
   const symbols = { appel: "☎", message: "✉", rencontre: "♧" };
 
@@ -56,22 +56,44 @@
   function deletePerson(id) {
     const person=state.people.find(item=>item.id===id);
     if(!person)return;
+    state.pendingDeleteId=id;
     const count=(person.interactions||[]).length;
-    const extra=count?" et ses "+count+" interaction(s) associée(s)":"";
-    if(!window.confirm("Supprimer définitivement "+person.firstName+" "+person.lastName+extra+" ? Cette action est irréversible."))return;
+    const extra=count?" Ses "+count+" interaction(s) associée(s) seront également supprimées.":"";
+    $("deleteConfirmText").textContent="La fiche de "+person.firstName+" "+person.lastName+" sera supprimée définitivement."+extra;
+    openModal("deleteConfirmModal");
+  }
+  function confirmDeletePerson() {
+    const id=state.pendingDeleteId;
+    const person=state.people.find(item=>item.id===id);
+    if(!person){closeModal("deleteConfirmModal");return;}
     state.people=state.people.filter(item=>item.id!==id);
+    state.pendingDeleteId=null;
     persist();
+    closeModal("deleteConfirmModal");
     if(state.selectedId===id)showHome();else renderHome();
   }
   function exportAllData() {
-    const now=new Date();
-    const date=[now.getFullYear(),String(now.getMonth()+1).padStart(2,"0"),String(now.getDate()).padStart(2,"0")].join("-");
-    const count=state.people.length;
-    const payload={application:"Social Tracker",version:1,exportedAt:now.toISOString(),people:state.people};
-    const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json;charset=utf-8"});
-    const url=URL.createObjectURL(blob);
-    const link=document.createElement("a");link.href=url;link.download="ST_"+count+"p_"+date+".json";
-    document.body.appendChild(link);link.click();link.remove();window.setTimeout(()=>URL.revokeObjectURL(url),1000);
+    const status=$("exportStatus");
+    try {
+      const now=new Date();
+      const date=[now.getFullYear(),String(now.getMonth()+1).padStart(2,"0"),String(now.getDate()).padStart(2,"0")].join("-");
+      const count=state.people.length;
+      const payload={application:"Social Tracker",version:1,exportedAt:now.toISOString(),people:state.people};
+      const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json;charset=utf-8"});
+      const url=URL.createObjectURL(blob);
+      const link=document.createElement("a");
+      link.href=url;
+      link.download="ST_"+count+"p_"+date+".json";
+      link.style.display="none";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(()=>URL.revokeObjectURL(url),60000);
+      status.textContent="Export lancé : ST_"+count+"p_"+date+".json";
+    } catch(error) {
+      console.error("Échec de l'export JSON :",error);
+      status.textContent="L'export n'a pas pu être lancé. Réessayez depuis le navigateur.";
+    }
   }
   function openSettings() {$("settingsPeopleCount").textContent=String(state.people.length);openModal("settingsModal");}
   function openPerson(id) { state.selectedId=id; $("settingsBtn").classList.add("hidden"); $("homeView").classList.add("hidden"); $("detailView").classList.remove("hidden"); $("backBtn").classList.remove("hidden"); renderDetail(); window.scrollTo({top:0,behavior:"auto"}); }
@@ -89,6 +111,8 @@
 
   $("settingsBtn").addEventListener("click",openSettings);
   $("exportBtn").addEventListener("click",exportAllData);
+  $("confirmDeleteBtn").addEventListener("click",confirmDeletePerson);
+  $("cancelDeleteBtn").addEventListener("click",()=>{state.pendingDeleteId=null;closeModal("deleteConfirmModal");});
   $("newPersonBtn").addEventListener("click",()=>{ $("personForm").reset(); showError("personError",""); openModal("personModal"); });
   $("backBtn").addEventListener("click",showHome);
   $("newInteractionBtn").addEventListener("click",openInteractionModal);
