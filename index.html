@@ -3,46 +3,79 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#172554">
-  <meta name="description" content="Gardez le lien avec les personnes qui comptent.">
-  <link rel="manifest" href="manifest.webmanifest">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E💬%3C/text%3E%3C/svg%3E">
-  <title>Social Tracker</title>
+  <meta name="theme-color" content="#f4f6fb">
+  <meta name="description" content="Un petit rappel pour prendre des nouvelles des personnes qui comptent.">
+  <title>Social Tracker — Les liens qui comptent</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%99%A5%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <main class="app">
-    <header><div class="logo">💬</div><div><h1>Social Tracker</h1><p>Entretenez les liens qui comptent.</p></div></header>
-    <section id="home">
-      <div class="hero"><div class="eyebrow">Vos relations, en conscience</div><h2>Ne perdez pas le fil.</h2><p>Retrouvez vos contacts et gardez une trace de vos échanges.</p><button class="primary" id="newPersonBtn">＋ Nouveau suivi</button></div>
-      <div class="section-head"><h2>Personnes suivies</h2><span class="count" id="peopleCount">0 personne</span></div>
-      <div class="people" id="peopleList"></div>
+    <header class="topbar">
+      <button class="icon-button back-button hidden" id="backBtn" type="button" aria-label="Retour aux personnes suivies">←</button>
+      <div class="brand-mark" aria-hidden="true">♥</div>
+      <div class="brand-text"><span class="brand-name">Social Tracker</span><span class="brand-sub">Les liens qui comptent</span></div>
+      <span class="top-spacer"></span><span class="private-pill"><i></i> Privé</span>
+    </header>
+
+    <section id="homeView">
+      <section class="welcome">
+        <div class="welcome-copy">
+          <div class="kicker">VOTRE CARNET DE LIENS</div>
+          <h1>Les belles relations<br>se cultivent <em>au fil du temps.</em></h1>
+          <p>Un petit rappel pour prendre des nouvelles des personnes qui comptent.</p>
+          <button class="primary-button" id="newPersonBtn" type="button"><span aria-hidden="true">＋</span> Nouveau suivi</button>
+        </div>
+        <div class="welcome-art" aria-hidden="true"><div class="orbit"><span>♡</span></div><b class="sparkle sparkle-one">✳</b><b class="sparkle sparkle-two">✦</b><span class="art-note">stay<br>connected</span></div>
+      </section>
+
+      <section class="list-section">
+        <div class="section-heading">
+          <div><div class="kicker">VOTRE CERCLE</div><h2>Personnes suivies <span class="count" id="peopleCount">0</span></h2></div>
+          <span class="sort-hint">Par ordre alphabétique</span>
+        </div>
+        <label class="search-box hidden" id="searchBox"><span aria-hidden="true">⌕</span><input id="searchInput" type="search" placeholder="Rechercher une personne…" aria-label="Rechercher une personne"><button id="clearSearch" type="button" aria-label="Effacer la recherche">×</button></label>
+        <div class="people-list" id="peopleList"></div>
+      </section>
     </section>
-    <section id="detail" class="hidden">
-      <button class="back" id="backBtn">← Tous les suivis</button>
-      <div class="detail-title"><div class="avatar" id="detailAvatar"></div><div><h2 id="detailName"></h2><p id="detailBirth"></p></div></div>
-      <button class="primary dark" id="newInteractionBtn">＋ Nouvelle interaction</button>
-      <div class="section-head" style="margin-top:24px"><h2>Historique des interactions</h2><span class="count" id="interactionCount">0</span></div>
-      <div class="panel" id="interactionList"></div>
+
+    <section class="detail-page hidden" id="detailView">
+      <div class="profile-header"><div class="profile-avatar" id="detailAvatar"></div><div class="profile-copy"><div class="kicker">FICHE PERSONNELLE</div><h1 id="detailName"></h1><p id="detailBirth"></p></div></div>
+      <div class="detail-stats">
+        <div><span>INTERACTIONS</span><strong id="interactionCount">0</strong></div>
+        <div><span>DERNIER CONTACT</span><strong id="lastDays">—</strong></div>
+        <div><span>DEPUIS</span><strong id="lastDate">À venir</strong></div>
+      </div>
+      <div class="history-heading"><div><div class="kicker">GARDER LE FIL</div><h2>Historique</h2></div><button class="primary-button" id="newInteractionBtn" type="button"><span aria-hidden="true">＋</span> Nouvelle interaction</button></div>
+      <div class="history-card" id="interactionList"></div>
     </section>
-    <div class="footer">Social Tracker · Vos données restent sur cet appareil.</div>
+
+    <footer class="footer"><span aria-hidden="true">♥</span> Fait pour entretenir les liens qui comptent.</footer>
   </main>
 
-  <div class="modal" id="personModal" role="dialog" aria-modal="true" aria-labelledby="personModalTitle">
-    <form class="sheet" id="personForm"><div class="sheet-head"><h2 id="personModalTitle">Nouveau suivi</h2><button type="button" class="close" data-close="personModal" aria-label="Fermer">×</button></div>
-      <label for="firstName">Prénom</label><input id="firstName" name="firstName" autocomplete="given-name" required maxlength="70" placeholder="Ex. Camille">
-      <label for="lastName">Nom</label><input id="lastName" name="lastName" autocomplete="family-name" required maxlength="70" placeholder="Ex. Martin">
-      <label for="birthDate">Date de naissance <span style="font-weight:400;color:#929bad">(facultative)</span></label><input id="birthDate" name="birthDate" type="date">
-      <div class="form-actions"><button type="button" class="secondary" data-close="personModal">Annuler</button><button class="primary dark" type="submit">Enregistrer</button></div>
+  <div class="overlay" id="personModal" role="dialog" aria-modal="true" aria-labelledby="personModalTitle" aria-hidden="true">
+    <form class="dialog" id="personForm" novalidate>
+      <div class="dialog-top"><div><div class="kicker">AGRANDIR VOTRE CERCLE</div><h2 id="personModalTitle">Nouveau suivi</h2></div><button type="button" class="icon-button close-button" data-close="personModal" aria-label="Fermer">×</button></div>
+      <label for="firstName">Prénom<input id="firstName" name="firstName" autocomplete="given-name" required maxlength="70" placeholder="Ex. Camille"></label>
+      <label for="lastName">Nom<input id="lastName" name="lastName" autocomplete="family-name" required maxlength="70" placeholder="Ex. Martin"></label>
+      <label for="birthDate">Date de naissance <small>(facultative)</small><input id="birthDate" name="birthDate" type="date"></label>
+      <p class="form-error" id="personError" role="alert"></p>
+      <button class="primary-button full-button" type="submit">Enregistrer la personne</button>
     </form>
   </div>
-  <div class="modal" id="interactionModal" role="dialog" aria-modal="true" aria-labelledby="interactionModalTitle">
-    <form class="sheet" id="interactionForm"><div class="sheet-head"><h2 id="interactionModalTitle">Nouvelle interaction</h2><button type="button" class="close" data-close="interactionModal" aria-label="Fermer">×</button></div>
-      <label for="interactionDate">Date</label><input id="interactionDate" type="date" required>
-      <label for="interactionType">Type d'interaction</label><select id="interactionType" required><option value="appel">📞 Appel</option><option value="message">💬 Message</option><option value="rencontre">🤝 Rencontre</option></select>
-      <label for="duration">Temps de l'interaction (minutes)</label><input id="duration" type="number" min="0" max="100000" step="1" value="0" required>
-      <label for="occasion">Occasion / désignation</label><input id="occasion" maxlength="160" required placeholder="Ex. Prendre des nouvelles">
-      <div class="form-actions"><button type="button" class="secondary" data-close="interactionModal">Annuler</button><button class="primary dark" type="submit">Enregistrer</button></div>
+
+  <div class="overlay" id="interactionModal" role="dialog" aria-modal="true" aria-labelledby="interactionModalTitle" aria-hidden="true">
+    <form class="dialog" id="interactionForm" novalidate>
+      <div class="dialog-top"><div><div class="kicker">UN MOMENT À RETENIR</div><h2 id="interactionModalTitle">Nouvelle interaction</h2></div><button type="button" class="icon-button close-button" data-close="interactionModal" aria-label="Fermer">×</button></div>
+      <label for="interactionDate">Date<input id="interactionDate" type="date" required></label>
+      <label for="interactionType">Type d'interaction<select id="interactionType"><option value="rencontre">🤝 Rencontre</option><option value="appel">☎ Appel</option><option value="message">✉ Message</option></select></label>
+      <label for="duration">Durée (minutes)<input id="duration" type="number" min="0" max="100000" step="1" value="30" required></label>
+      <label for="occasion">Occasion / désignation<input id="occasion" maxlength="160" required placeholder="Ex. Déjeuner, prendre des nouvelles…"></label>
+      <p class="form-error" id="interactionError" role="alert"></p>
+      <button class="primary-button full-button" type="submit">Enregistrer l'interaction</button>
     </form>
   </div>
   <script src="app.js" defer></script>
