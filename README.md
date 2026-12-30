@@ -1,10 +1,10 @@
 # Social Tracker
 
-Application web responsive en HTML, CSS et JavaScript natifs, reconstruite à partir de l'interface et des fonctionnalités de référence du projet Floot.
+Application web autonome, développée en HTML, CSS et JavaScript natifs. Son interface reprend le design du projet de référence : typographies DM Sans et DM Serif Display, palette bleu lavande, carte d'accueil illustrée, fiches et fenêtres de saisie.
 
-## Lancer et tester
+## Tester
 
-Le site est statique : aucun serveur applicatif ni compilation n'est nécessaire. Ouvrir `index.html` ou lancer un serveur local :
+Ouvrir `index.html` ou lancer un serveur local :
 
 ```bash
 python -m http.server 8000
@@ -14,24 +14,20 @@ Puis ouvrir http://localhost:8000.
 
 ## GitHub Pages
 
-Dans GitHub : **Settings → Pages → Build and deployment → Deploy from a branch**, choisir la branche `main` et le dossier `/(root)`. Le fichier `index.html` à la racine est le point d'entrée.
+Dans **Settings → Pages**, sélectionner **Deploy from a branch**, la branche `main` et le dossier `/(root)`.
 
-## Fonctionnalités
+## Fonctions
 
-- Ajout de personnes : prénom, nom et date de naissance facultative.
-- Liste alphabétique, recherche et nombre de jours depuis le dernier échange.
-- Fiche individuelle, statistiques et historique des interactions.
-- Enregistrement de la date, du type (appel, message, rencontre), de la durée et d'une désignation.
-- Interface responsive pensée en priorité pour les écrans de smartphone.
-- Stockage local dans le navigateur, sans compte ni transmission à un serveur.
+- Ajouter des personnes avec prénom, nom et date de naissance facultative.
+- Rechercher et consulter les personnes suivies.
+- Voir le nombre de jours depuis le dernier échange.
+- Consulter les fiches et l'historique des appels, messages et rencontres.
+- Enregistrer date, durée et occasion de chaque interaction.
 
-## Données locales
-
-La clé de stockage `social-tracker-people-v1` est conservée pour rester compatible avec les données créées par la version Floot sur le même navigateur et le même appareil. Les données ne sont pas synchronisées entre appareils. Effacer les données du navigateur peut les supprimer.
+Les informations sont conservées dans le stockage local du navigateur sous une nouvelle clé propre à cette version. Elles ne sont ni envoyées à un serveur ni synchronisées entre appareils.
 
 ## Fichiers
 
-- `index.html` : structure et formulaires.
-- `styles.css` : identité visuelle et adaptation aux écrans.
-- `app.js` : interactions, rendu et persistance locale.
-- `manifest.webmanifest`, `sw.js` : ressources PWA existantes du dépôt.
+- `index.html` : structure de l'application.
+- `styles.css` : styles et responsive mobile.
+- `app.js` : logique applicative et stockage local.
