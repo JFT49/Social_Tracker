@@ -33,10 +33,9 @@
           ${last ? `<span>Dernier échange</span><span>${escapeHtml(formatDate(last.date))}</span>` : "<span>Pas encore d'interaction</span>"}
         </span>
         <span class="daysCounter"><strong>${days===null?"—":days}</strong><span>${days===null?"jour":days===1?"jour":"jours"}</span></span><span class="personArrow" aria-hidden="true">›</span>
-      </button><button class="deletePersonButton" type="button" data-delete-person="${escapeHtml(person.id)}" aria-label="Supprimer ${escapeHtml(person.firstName)} ${escapeHtml(person.lastName)}" title="Supprimer cette personne"><svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m4 4v6m6-6v6"/></svg></button></div>`;
+      </button></div>`;
     }).join("") : `<div class="emptyState"><div class="emptyIcon" aria-hidden="true">${state.search?"⌕":"♡"}</div><h3>${state.search?"Aucun résultat":"Votre cercle commence ici"}</h3><p>${state.search?"Essaie un autre nom.":"Ajoutez une première personne pour garder le fil de vos échanges."}</p>${state.search?"":'<button class="textButton" id="emptyAddBtn" type="button">Ajouter une personne →</button>'}</div>`;
     $("peopleList").querySelectorAll("[data-person]").forEach(button=>button.addEventListener("click",()=>openPerson(button.dataset.person)));
-    $("peopleList").querySelectorAll("[data-delete-person]").forEach(button=>button.addEventListener("click",event=>{event.stopPropagation();deletePerson(button.dataset.deletePerson);}));
     $("emptyAddBtn")?.addEventListener("click",()=>openModal("personModal"));
   }
   function renderDetail() {
@@ -44,6 +43,7 @@
     if(!person){showHome();return;}
     const last=latest(person), days=last?daysSince(last.date):null;
     $("detailAvatar").textContent=initials(person);
+    $("deletePersonBtn").onclick=()=>deletePerson(person.id);
     $("detailName").textContent=person.firstName+" "+person.lastName;
     $("detailBirth").textContent=person.birthDate?"Né(e) le "+formatDate(person.birthDate):"Date de naissance non renseignée";
     $("interactionCount").textContent=String((person.interactions||[]).length);
@@ -74,8 +74,8 @@
     document.body.appendChild(link);link.click();link.remove();window.setTimeout(()=>URL.revokeObjectURL(url),1000);
   }
   function openSettings() {$("settingsPeopleCount").textContent=String(state.people.length);openModal("settingsModal");}
-  function openPerson(id) { state.selectedId=id; $("homeView").classList.add("hidden"); $("detailView").classList.remove("hidden"); $("backBtn").classList.remove("hidden"); renderDetail(); window.scrollTo({top:0,behavior:"auto"}); }
-  function showHome() { state.selectedId=null; $("detailView").classList.add("hidden"); $("homeView").classList.remove("hidden"); $("backBtn").classList.add("hidden"); renderHome(); window.scrollTo({top:0,behavior:"auto"}); }
+  function openPerson(id) { state.selectedId=id; $("settingsBtn").classList.add("hidden"); $("homeView").classList.add("hidden"); $("detailView").classList.remove("hidden"); $("backBtn").classList.remove("hidden"); renderDetail(); window.scrollTo({top:0,behavior:"auto"}); }
+  function showHome() { state.selectedId=null; $("settingsBtn").classList.remove("hidden"); $("detailView").classList.add("hidden"); $("homeView").classList.remove("hidden"); $("backBtn").classList.add("hidden"); renderHome(); window.scrollTo({top:0,behavior:"auto"}); }
 
   function openModal(id) {
     const modal=$(id); modal.classList.add("open"); modal.setAttribute("aria-hidden","false"); document.body.classList.add("modal-open");
