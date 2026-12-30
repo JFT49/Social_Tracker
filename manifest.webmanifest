@@ -1,0 +1,21 @@
+{
+  "id": "./",
+  "name": "Social Tracker — Les liens qui comptent",
+  "short_name": "Social Tracker",
+  "description": "Un carnet privé pour garder le fil avec les personnes qui comptent.",
+  "lang": "fr-FR",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f4f6fb",
+  "theme_color": "#f4f6fb",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
