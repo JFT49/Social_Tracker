@@ -1,7 +1,7 @@
 (() => {
   "use strict";
   // Même clé que la version Floot pour retrouver les données déjà enregistrées sur cet appareil.
-  const STORAGE_KEY = "social-tracker-people-v1";
+  const STORAGE_KEY = "social-tracker-v2";
   const $ = id => document.getElementById(id);
   const state = { people: loadPeople(), selectedId: null, search: "" };
   const labels = { appel: "Appel", message: "Message", rencontre: "Rencontre" };
@@ -28,14 +28,14 @@
     const sorted = state.people.filter(p => (p.firstName+" "+p.lastName).toLocaleLowerCase("fr").includes(state.search.toLocaleLowerCase("fr"))).slice().sort((a,b)=>(a.firstName||"").localeCompare(b.firstName||"","fr"));
     $("peopleList").innerHTML = sorted.length ? sorted.map(person => {
       const last=latest(person), days=last?daysSince(last.date):null;
-      return `<button class="person-card" type="button" data-person="${escapeHtml(person.id)}">
+      return `<button class="personCard" type="button" data-person="${escapeHtml(person.id)}">
         <span class="avatar">${escapeHtml(initials(person))}</span>
-        <span class="person-info"><strong>${escapeHtml(person.firstName)} ${escapeHtml(person.lastName)}</strong>
+        <span class="personInfo"><strong>${escapeHtml(person.firstName)} ${escapeHtml(person.lastName)}</strong>
           ${last ? `<span>Dernier échange</span><span>${escapeHtml(formatDate(last.date))}</span>` : "<span>Pas encore d'interaction</span>"}
         </span>
-        <span class="days-counter"><strong>${days===null?"—":days}</strong><span>${days===null?"jour":days===1?"jour":"jours"}</span></span><span class="person-arrow" aria-hidden="true">›</span>
+        <span class="daysCounter"><strong>${days===null?"—":days}</strong><span>${days===null?"jour":days===1?"jour":"jours"}</span></span><span class="personArrow" aria-hidden="true">›</span>
       </button>`;
-    }).join("") : `<div class="empty-state"><div class="empty-icon" aria-hidden="true">${state.search?"⌕":"♡"}</div><h3>${state.search?"Aucun résultat":"Votre cercle commence ici"}</h3><p>${state.search?"Essaie un autre nom.":"Ajoutez une première personne pour garder le fil de vos échanges."}</p>${state.search?"":'<button class="text-button" id="emptyAddBtn" type="button">Ajouter une personne →</button>'}</div>`;
+    }).join("") : `<div class="emptyState"><div class="emptyIcon" aria-hidden="true">${state.search?"⌕":"♡"}</div><h3>${state.search?"Aucun résultat":"Votre cercle commence ici"}</h3><p>${state.search?"Essaie un autre nom.":"Ajoutez une première personne pour garder le fil de vos échanges."}</p>${state.search?"":'<button class="textButton" id="emptyAddBtn" type="button">Ajouter une personne →</button>'}</div>`;
     $("peopleList").querySelectorAll("[data-person]").forEach(button=>button.addEventListener("click",()=>openPerson(button.dataset.person)));
     $("emptyAddBtn")?.addEventListener("click",()=>openModal("personModal"));
   }
@@ -50,7 +50,7 @@
     $("lastDays").textContent=days===null?"—":days+" j";
     $("lastDate").textContent=last?formatDate(last.date):"À venir";
     const items=(person.interactions||[]).slice().sort((a,b)=>(b.date||"").localeCompare(a.date||""));
-    $("interactionList").innerHTML=items.length?items.map(item=>`<article class="interaction-row"><div class="interaction-icon" aria-hidden="true">${symbols[item.type]||"•"}</div><div class="interaction-copy"><strong>${escapeHtml(labels[item.type]||"Interaction")}</strong><span>${escapeHtml(formatDate(item.date))} · ${Math.max(0,Number(item.duration)||0)} min</span><p>${escapeHtml(item.occasion)}</p></div></article>`).join(""):`<div class="empty-history"><span class="empty-symbol" aria-hidden="true">▦</span><strong>Pas encore d'échange noté</strong><span>Votre premier contact apparaîtra ici.</span><button class="text-button" id="emptyInteractionBtn" type="button">Ajouter une interaction →</button></div>`;
+    $("interactionList").innerHTML=items.length?items.map(item=>`<article class="interactionRow"><div class="interactionIcon" aria-hidden="true">${symbols[item.type]||"•"}</div><div class="interactionCopy"><strong>${escapeHtml(labels[item.type]||"Interaction")}</strong><span>${escapeHtml(formatDate(item.date))} · ${Math.max(0,Number(item.duration)||0)} min</span><p>${escapeHtml(item.occasion)}</p></div></article>`).join(""):`<div class="emptyHistory"><span class="emptySymbol" aria-hidden="true">▦</span><strong>Pas encore d'échange noté</strong><span>Votre premier contact apparaîtra ici.</span><button class="textButton" id="emptyInteractionBtn" type="button">Ajouter une interaction →</button></div>`;
     $("emptyInteractionBtn")?.addEventListener("click",openInteractionModal);
   }
   function openPerson(id) { state.selectedId=id; $("homeView").classList.add("hidden"); $("detailView").classList.remove("hidden"); $("backBtn").classList.remove("hidden"); renderDetail(); window.scrollTo({top:0,behavior:"auto"}); }
