@@ -32,3 +32,7 @@
 @media(max-width:360px){.topbar{gap:6px}.settingsButton{width:32px;height:32px;flex-basis:32px}.privatePill{padding:6px 7px}}
 
 .deleteConfirmActions{display:flex;gap:10px;margin-top:18px}.deleteConfirmActions button{flex:1;min-height:43px;border-radius:11px;padding:10px 12px;font-size:12px;font-weight:700}.secondaryButton{border:1px solid var(--border);background:var(--background);color:var(--foreground)}.dangerButton{border:1px solid #b43f50;background:#b43f50;color:#fff}.exportStatus{min-height:16px;margin:9px 2px 0;color:var(--primary);font-size:11px;line-height:1.45}
+
+.importButton{margin-top:9px;border:1px solid #dce3f4;background:#e8edf8;color:#284b9b}
+.importButton:hover,.importButton:focus-visible{background:#dce4f8;outline:none}
+.importButton svg{width:17px;height:17px}
