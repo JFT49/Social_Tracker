@@ -96,8 +96,10 @@
     }
   }
   function importPeople(parsed) {
-    const people=Array.isArray(parsed)?parsed:parsed&&Array.isArray(parsed.people)?parsed.people:null;
-    if(!people)throw new Error("Le fichier JSON ne contient pas de liste de personnes.");
+    // Aucun contrôle de doublon ni validation des fiches : chaque entrée est ajoutée.
+    const people=Array.isArray(parsed)?parsed:
+      parsed&&Array.isArray(parsed.people)?parsed.people:
+      parsed&&typeof parsed==="object"?[parsed]:[];
     const imported=people.map(person=>{
       const copy=person&&typeof person==="object"?{...person}:{};
       copy.id=makeId();
