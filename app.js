@@ -2,7 +2,7 @@
   "use strict";
   const STORAGE_KEY = "social-tracker-v2";
   const $ = id => document.getElementById(id);
-  const state = { people: loadPeople(), selectedId: null, search: "", pendingDeleteId: null };
+  const state = { people: loadPeople(), selectedId: null, search: "", pendingDeleteId: null, pendingDeleteInteractionId: null, editingPerson: false, editingInteractionId: null };
   const labels = { appel: "Appel", message: "Message", rencontre: "Rencontre" };
   const symbols = { appel: "☎", message: "✉", rencontre: "♧" };
 
@@ -44,14 +44,17 @@
     const last=latest(person), days=last?daysSince(last.date):null;
     $("detailAvatar").textContent=initials(person);
     $("deletePersonBtn").onclick=()=>deletePerson(person.id);
+    $("editPersonBtn").onclick=()=>openEditPerson(person);
     $("detailName").textContent=person.firstName+" "+person.lastName;
     $("detailBirth").textContent=person.birthDate?"Né(e) le "+formatDate(person.birthDate):"Date de naissance non renseignée";
     $("interactionCount").textContent=String((person.interactions||[]).length);
     $("lastDays").textContent=days===null?"—":days+" j";
     $("lastDate").textContent=last?formatDate(last.date):"À venir";
     const items=(person.interactions||[]).slice().sort((a,b)=>(b.date||"").localeCompare(a.date||""));
-    $("interactionList").innerHTML=items.length?items.map(item=>`<article class="interactionRow"><div class="interactionIcon" aria-hidden="true">${symbols[item.type]||"•"}</div><div class="interactionCopy"><strong>${escapeHtml(labels[item.type]||"Interaction")}</strong><span>${escapeHtml(formatDate(item.date))} · ${Math.max(0,Number(item.duration)||0)} min</span><p>${escapeHtml(item.occasion)}</p></div></article>`).join(""):`<div class="emptyHistory"><span class="emptySymbol" aria-hidden="true">▦</span><strong>Pas encore d'échange noté</strong><span>Votre premier contact apparaîtra ici.</span><button class="textButton" id="emptyInteractionBtn" type="button">Ajouter une interaction →</button></div>`;
+    $("interactionList").innerHTML=items.length?items.map(item=>`<article class="interactionRow"><div class="interactionIcon" aria-hidden="true">${symbols[item.type]||"•"}</div><div class="interactionCopy"><strong>${escapeHtml(labels[item.type]||"Interaction")}</strong><span>${escapeHtml(formatDate(item.date))} · ${Math.max(0,Number(item.duration)||0)} min</span><p>${escapeHtml(item.occasion)}</p></div><div class="interactionActions"><button class="interactionActionButton" type="button" data-edit-interaction="${escapeHtml(item.id)}" aria-label="Modifier">✎</button><button class="interactionActionButton delete" type="button" data-delete-interaction="${escapeHtml(item.id)}" aria-label="Supprimer">×</button></div></article>`).join(""):`<div class="emptyHistory"><span class="emptySymbol" aria-hidden="true">▦</span><strong>Pas encore d'échange noté</strong><span>Votre premier contact apparaîtra ici.</span><button class="textButton" id="emptyInteractionBtn" type="button">Ajouter une interaction →</button></div>`;
     $("emptyInteractionBtn")?.addEventListener("click",openInteractionModal);
+    $("interactionList").querySelectorAll("[data-edit-interaction]").forEach(b=>b.addEventListener("click",()=>editInteraction(b.dataset.editInteraction)));
+    $("interactionList").querySelectorAll("[data-delete-interaction]").forEach(b=>b.addEventListener("click",()=>deleteInteraction(b.dataset.deleteInteraction)));
   }
   function deletePerson(id) {
     const person=state.people.find(item=>item.id===id);
@@ -147,20 +150,23 @@
   $("importBtn").addEventListener("click",()=> $("importFileInput").click());
   $("importFileInput").addEventListener("change",event=>readImportFile(event.target.files?.[0]));
   $("confirmDeleteBtn").addEventListener("click",confirmDeletePerson);
+  $("confirmDeleteInteractionBtn").addEventListener("click",confirmDeleteInteraction);
+  $("cancelDeleteInteractionBtn").addEventListener("click",()=>{state.pendingDeleteInteractionId=null;closeModal("deleteInteractionModal");});
   $("cancelDeleteBtn").addEventListener("click",()=>{state.pendingDeleteId=null;closeModal("deleteConfirmModal");});
-  $("newPersonBtn").addEventListener("click",()=>{ $("personForm").reset(); showError("personError",""); openModal("personModal"); });
+  $("newPersonBtn").addEventListener("click",()=>{ state.editingPerson=false; $("personForm").reset(); $("personModalTitle").textContent="Nouveau suivi"; $("savePersonBtn").textContent="Enregistrer la personne"; showError("personError",""); openModal("personModal"); });
+  function openEditPerson(p) { state.editingPerson=true; $("personForm").reset(); $("firstName").value=p.firstName||""; $("lastName").value=p.lastName||""; $("birthDate").value=p.birthDate||""; $("personModalTitle").textContent="Modifier la personne"; $("savePersonBtn").textContent="Enregistrer les modifications"; showError("personError",""); openModal("personModal"); }
   $("backBtn").addEventListener("click",showHome);
   $("newInteractionBtn").addEventListener("click",openInteractionModal);
-  function openInteractionModal() {
-    $("interactionForm").reset(); $("interactionDate").value=today(); $("duration").value="30"; showError("interactionError",""); openModal("interactionModal");
-  }
+  function openInteractionModal() { state.editingInteractionId=null; $("interactionForm").reset(); $("interactionDate").value=today(); $("duration").value="30"; $("interactionModalTitle").textContent="Nouvelle interaction"; $("saveInteractionBtn").textContent="Enregistrer interaction"; showError("interactionError",""); openModal("interactionModal"); }
+  function editInteraction(id) { const p=state.people.find(x=>x.id===state.selectedId); const item=p?.interactions?.find(x=>x.id===id); if(!item)return; state.editingInteractionId=id; $("interactionDate").value=item.date||today(); $("interactionType").value=item.type||"rencontre"; $("duration").value=String(Number(item.duration)||0); $("occasion").value=item.occasion||""; $("interactionModalTitle").textContent="Modifier interaction"; $("saveInteractionBtn").textContent="Enregistrer les modifications"; showError("interactionError",""); openModal("interactionModal"); }
+  function deleteInteraction(id) { const p=state.people.find(x=>x.id===state.selectedId); const item=p?.interactions?.find(x=>x.id===id); if(!item)return; state.pendingDeleteInteractionId=id; $("deleteInteractionText").textContent="L’interaction du "+formatDate(item.date)+" sera supprimée définitivement."; openModal("deleteInteractionModal"); }
+  function confirmDeleteInteraction() { const p=state.people.find(x=>x.id===state.selectedId); if(!p){closeModal("deleteInteractionModal");return;} p.interactions=(p.interactions||[]).filter(x=>x.id!==state.pendingDeleteInteractionId); state.pendingDeleteInteractionId=null; persist(); closeModal("deleteInteractionModal"); renderDetail(); }
   $("personForm").addEventListener("submit",event=>{
     event.preventDefault();
     const firstName=$("firstName").value.trim(),lastName=$("lastName").value.trim(),birthDate=$("birthDate").value;
     if(!firstName||!lastName){showError("personError","Renseigne le prénom et le nom.");return;}
     if(birthDate&&birthDate>today()){showError("personError","La date de naissance ne peut pas être dans le futur.");return;}
-    state.people.push({id:makeId(),firstName,lastName,birthDate:birthDate||undefined,interactions:[]});
-    persist(); closeModal("personModal"); state.search=""; renderHome();
+    if(state.editingPerson) { const p=state.people.find(x=>x.id===state.selectedId); if(!p)return; p.firstName=firstName; p.lastName=lastName; p.birthDate=birthDate||""; persist(); closeModal("personModal"); renderDetail(); renderHome(); } else { state.people.push({id:makeId(),firstName,lastName,birthDate:birthDate||undefined,interactions:[]}); persist(); closeModal("personModal"); state.search=""; renderHome(); } state.editingPerson=false;
   });
   $("interactionForm").addEventListener("submit",event=>{
     event.preventDefault();
@@ -170,8 +176,7 @@
     if(!occasion){showError("interactionError","Ajoute une occasion ou une petite désignation.");return;}
     if(!Number.isFinite(duration)||duration<0){showError("interactionError","Renseigne une durée valide.");return;}
     person.interactions=person.interactions||[];
-    person.interactions.push({id:makeId(),date,type:$("interactionType").value,duration,occasion});
-    persist(); closeModal("interactionModal"); renderDetail();
+    const updated={date,type:$("interactionType").value,duration,occasion}; if(state.editingInteractionId) { const existing=person.interactions.find(x=>x.id===state.editingInteractionId); if(!existing)return; Object.assign(existing,updated); } else { person.interactions.push({id:makeId(),...updated}); } state.editingInteractionId=null; persist(); closeModal("interactionModal"); renderDetail();
   });
   $("searchInput").addEventListener("input",event=>{state.search=event.target.value;renderHome();const input=$("searchInput");input.focus();input.setSelectionRange(input.value.length,input.value.length);});
   $("clearSearch").addEventListener("click",()=>{state.search="";renderHome();$("searchInput").focus();});
