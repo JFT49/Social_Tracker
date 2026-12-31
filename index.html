@@ -42,7 +42,7 @@
     </section>
   </section>
   <section class="detailPage hidden" id="detailView">
-    <div class="profileHeader"><div class="profileAvatar" id="detailAvatar"></div><div class="profileCopy"><div class="kicker">FICHE PERSONNELLE</div><h1 id="detailName"></h1><p id="detailBirth"></p></div></div><div class="profileActions"><button class="deleteProfileButton" id="deletePersonBtn" type="button"><svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m4 4v6m6-6v6"/></svg> Supprimer cette personne</button></div>
+    <div class="profileHeader"><div class="profileAvatar" id="detailAvatar"></div><div class="profileCopy"><div class="kicker">FICHE PERSONNELLE</div><h1 id="detailName"></h1><p id="detailBirth"></p></div></div><div class="profileActions"><button class="editProfileButton" id="editPersonBtn" type="button">✎ Modifier les informations</button><button class="deleteProfileButton" id="deletePersonBtn" type="button"><svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m4 4v6m6-6v6"/></svg> Supprimer cette personne</button></div>
     <div class="detailStats"><div><span>INTERACTIONS</span><strong id="interactionCount">0</strong></div><div><span>DERNIER CONTACT</span><strong id="lastDays">—</strong></div><div><span>DEPUIS</span><strong id="lastDate">À venir</strong></div></div>
     <div class="historyHeading"><div><div class="kicker">GARDER LE FIL</div><h2>Historique</h2></div><button class="primaryButton" id="newInteractionBtn" type="button"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg> Nouvelle interaction</button></div>
     <div class="historyCard" id="interactionList"></div>
@@ -50,20 +50,20 @@
   <footer class="footer"><svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"/></svg> Fait pour entretenir les liens qui comptent.</footer>
 </main>
 <div class="overlay" id="personModal" role="dialog" aria-modal="true" aria-hidden="true">
-  <form class="dialog" id="personForm"><div class="dialogTop"><div><div class="kicker">AGRANDIR VOTRE CERCLE</div><h2>Nouveau suivi</h2></div><button type="button" class="iconButton" data-close="personModal" aria-label="Fermer">×</button></div>
+  <form class="dialog" id="personForm"><div class="dialogTop"><div><div class="kicker">AGRANDIR VOTRE CERCLE</div><h2 id="personModalTitle">Nouveau suivi</h2></div><button type="button" class="iconButton" data-close="personModal" aria-label="Fermer">×</button></div>
     <label>Prénom<input id="firstName" required maxlength="70" placeholder="Ex. Camille"></label>
     <label>Nom<input id="lastName" required maxlength="70" placeholder="Ex. Martin"></label>
     <label>Date de naissance <small>(facultative)</small><input id="birthDate" type="date"></label>
-    <p class="formError" id="personError" role="alert"></p><button class="primaryButton fullButton" type="submit">Enregistrer la personne</button>
+    <p class="formError" id="personError" role="alert"></p><button class="primaryButton fullButton" id="savePersonBtn" type="submit">Enregistrer la personne</button>
   </form>
 </div>
 <div class="overlay" id="interactionModal" role="dialog" aria-modal="true" aria-hidden="true">
-  <form class="dialog" id="interactionForm"><div class="dialogTop"><div><div class="kicker">UN MOMENT À RETENIR</div><h2>Nouvelle interaction</h2></div><button type="button" class="iconButton" data-close="interactionModal" aria-label="Fermer">×</button></div>
+  <form class="dialog" id="interactionForm"><div class="dialogTop"><div><div class="kicker">UN MOMENT À RETENIR</div><h2 id="interactionModalTitle">Nouvelle interaction</h2></div><button type="button" class="iconButton" data-close="interactionModal" aria-label="Fermer">×</button></div>
     <label>Date<input id="interactionDate" type="date" required></label>
     <label>Type d'interaction<select id="interactionType"><option value="appel">📞 Appel</option><option value="message">💬 Message</option><option value="rencontre" selected>🤝 Rencontre</option></select></label>
     <label>Durée (minutes)<div class="durationWrap"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><input id="duration" type="number" min="0" max="100000" value="30" required></div></label>
     <label>Occasion / désignation<input id="occasion" maxlength="160" required placeholder="Ex. Déjeuner, prendre des nouvelles…"></label>
-    <p class="formError" id="interactionError" role="alert"></p><button class="primaryButton fullButton" type="submit">Enregistrer l'interaction</button>
+    <p class="formError" id="interactionError" role="alert"></p><button class="primaryButton fullButton" id="saveInteractionBtn" type="submit">Enregistrer interaction</button>
   </form>
 </div>
 <div class="overlay" id="settingsModal" role="dialog" aria-modal="true" aria-hidden="true">
@@ -84,6 +84,8 @@
   </section>
 </div>
 
+
+<div class="overlay" id="deleteInteractionModal" role="dialog" aria-modal="true" aria-hidden="true"><section class="dialog deleteConfirmDialog"><div class="dialogTop"><div><div class="kicker">GESTION DE L’HISTORIQUE</div><h2>Supprimer cette interaction ?</h2></div><button type="button" class="iconButton" data-close="deleteInteractionModal" aria-label="Fermer">×</button></div><p class="settingsDescription" id="deleteInteractionText">Cette suppression est définitive.</p><div class="deleteConfirmActions"><button class="secondaryButton" id="cancelDeleteInteractionBtn" type="button">Annuler</button><button class="dangerButton" id="confirmDeleteInteractionBtn" type="button">Supprimer</button></div></section></div>
 <script src="app.js" defer></script>
 <script>
   if ("serviceWorker" in navigator && location.protocol === "https:") {
