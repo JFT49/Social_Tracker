@@ -44,7 +44,7 @@
   <section class="detailPage hidden" id="detailView">
     <div class="profileHeader"><div class="profileCopy"><div class="kicker">FICHE PERSONNELLE</div><h1 id="detailName"></h1><p id="detailBirth"></p><p id="detailMeta"></p></div></div><div class="profileActions"><button class="editProfileButton" id="editPersonBtn" type="button">✎ Modifier les informations</button><button class="deleteProfileButton" id="deletePersonBtn" type="button"><svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m4 4v6m6-6v6"/></svg> Supprimer cette personne</button></div>
     <div class="detailStats"><div><span>INTERACTIONS</span><strong id="interactionCount">0</strong></div><div><span>DERNIER CONTACT</span><strong id="lastDays">—</strong></div><div><span>DEPUIS</span><strong id="lastDate">À venir</strong></div></div>
-    <div class="timeTotals"><div id="totalCallTime" class="timeTotalItem" aria-label="Temps total des appels"></div><div id="totalMeetingTime" class="timeTotalItem" aria-label="Temps total des rencontres"></div></div>
+    <div class="timeTotals"><div id="totalMeetingTime" class="timeTotalItem" aria-label="Temps total des rencontres"></div><div id="totalCallTime" class="timeTotalItem" aria-label="Temps total des appels"></div></div>
     <div class="historyHeading"><div><div class="kicker">GARDER LE FIL</div><h2>Historique</h2></div><button class="primaryButton" id="newInteractionBtn" type="button"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg> Nouvelle interaction</button></div>
     <div class="historyCard" id="interactionList"></div>
   </section>
@@ -76,7 +76,8 @@
     <button class="primaryButton fullButton dataFileButton" id="exportBtn" type="button"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/></svg> Exporter toutes les données (.json)</button>
     <input id="importFileInput" type="file" accept=".json,application/json" hidden>
     <button class="primaryButton fullButton dataFileButton" id="importBtn" type="button"><svg viewBox="0 0 24 24"><path d="M12 16V4m-5 5 5-5 5 5M4 17v4h16v-4"/></svg> Importer un fichier de données (.json)</button>
-    <div class="relationshipSettings"><h3>Types de lien</h3><p class="settingsFootnote">Ajoutez vos propres catégories de relation.</p><div class="relationshipAdd"><input id="newRelationshipType" maxlength="40" placeholder="Nouveau type de lien"><button id="addRelationshipTypeBtn" type="button">Ajouter</button></div><div id="relationshipTypeList" class="relationshipTypeList"></div></div><p class="settingsFootnote">Le fichier contient les personnes suivies et l'ensemble de leurs interactions. Il est enregistré dans les téléchargements de votre appareil.</p><p class="exportStatus hidden" id="exportStatus" role="status" aria-live="polite"></p>
+    <p class="settingsFootnote">Le fichier contient les personnes suivies et l'ensemble de leurs interactions. Il est enregistré dans les téléchargements de votre appareil.</p><p class="exportStatus hidden" id="exportStatus" role="status" aria-live="polite"></p>
+    <div class="relationshipSettings"><h3>Types de lien</h3><p class="settingsFootnote">Ajoutez vos propres catégories de relation.</p><div class="relationshipAdd"><input id="newRelationshipType" maxlength="40" placeholder="Nouveau type de lien"><button id="addRelationshipTypeBtn" type="button">Ajouter</button></div><div id="relationshipTypeList" class="relationshipTypeList"></div></div>
   </section>
 </div>
 <div class="overlay" id="deleteConfirmModal" role="dialog" aria-modal="true" aria-hidden="true">
