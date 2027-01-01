@@ -148,7 +148,7 @@
     }
     $("importFileInput").value="";
   }
-  function openSettings() {$("settingsPeopleCount").textContent=String(state.people.length);openModal("settingsModal");}
+  function openSettings() {$("settingsPeopleCount").textContent=String(state.people.length);renderRelationshipSettings();openModal("settingsModal");}
   function openPerson(id) { state.selectedId=id; $("settingsBtn").classList.add("hidden"); $("homeView").classList.add("hidden"); $("detailView").classList.remove("hidden"); $("backBtn").classList.remove("hidden"); renderDetail(); window.scrollTo({top:0,behavior:"auto"}); }
   function showHome() { state.selectedId=null; $("settingsBtn").classList.remove("hidden"); $("detailView").classList.add("hidden"); $("homeView").classList.remove("hidden"); $("backBtn").classList.add("hidden"); renderHome(); window.scrollTo({top:0,behavior:"auto"}); }
 
@@ -167,23 +167,23 @@
   $("importBtn").addEventListener("click",()=> $("importFileInput").click());
   $("importFileInput").addEventListener("change",event=>readImportFile(event.target.files?.[0]));
   $("confirmDeleteBtn").addEventListener("click",confirmDeletePerson);
-  $("confirmDeleteInteractionBtn").addEventListener("click",confirmDeleteInteraction);
-  $("cancelDeleteInteractionBtn").addEventListener("click",()=>{state.pendingDeleteInteractionId=null;closeModal("deleteInteractionModal");});
+  $("deleteInteractionBtn").addEventListener("click",confirmDeleteInteraction);
+  $("addRelationshipTypeBtn").addEventListener("click",()=>{const value=$("newRelationshipType").value.trim();if(!value)return;if(state.relationshipTypes.some(x=>x.toLocaleLowerCase("fr")===value.toLocaleLowerCase("fr"))){$("newRelationshipType").value="";return;}state.relationshipTypes.push(value);persistRelationshipTypes();$("newRelationshipType").value="";renderRelationshipSettings();renderRelationshipOptions($("personRelationship").value);});
   $("cancelDeleteBtn").addEventListener("click",()=>{state.pendingDeleteId=null;closeModal("deleteConfirmModal");});
-  $("newPersonBtn").addEventListener("click",()=>{ state.editingPerson=false; $("personForm").reset(); $("personModalTitle").textContent="Nouveau suivi"; $("savePersonBtn").textContent="Enregistrer la personne"; showError("personError",""); openModal("personModal"); });
-  function openEditPerson(p) { state.editingPerson=true; $("personForm").reset(); $("firstName").value=p.firstName||""; $("lastName").value=p.lastName||""; $("birthDate").value=p.birthDate||""; $("personModalTitle").textContent="Modifier la personne"; $("savePersonBtn").textContent="Enregistrer les modifications"; showError("personError",""); openModal("personModal"); }
+  $("newPersonBtn").addEventListener("click",()=>{ state.editingPerson=false; $("personForm").reset(); renderRelationshipOptions(); $("personSex").value=""; $("personModalTitle").textContent="Nouveau suivi"; $("savePersonBtn").textContent="Enregistrer la personne"; showError("personError",""); openModal("personModal"); });
+  function openEditPerson(p) { state.editingPerson=true; $("personForm").reset(); $("firstName").value=p.firstName||""; $("lastName").value=p.lastName||""; $("birthDate").value=p.birthDate||""; renderRelationshipOptions(p.relationship||""); $("personSex").value=p.sex||""; $("personModalTitle").textContent="Modifier la personne"; $("savePersonBtn").textContent="Enregistrer les modifications"; showError("personError",""); openModal("personModal"); }
   $("backBtn").addEventListener("click",showHome);
   $("newInteractionBtn").addEventListener("click",openInteractionModal);
-  function openInteractionModal() { state.editingInteractionId=null; $("interactionForm").reset(); $("interactionDate").value=today(); $("duration").value="30"; $("interactionModalTitle").textContent="Nouvelle interaction"; $("saveInteractionBtn").textContent="Enregistrer interaction"; showError("interactionError",""); openModal("interactionModal"); }
-  function editInteraction(id) { const p=state.people.find(x=>x.id===state.selectedId); const item=p?.interactions?.find(x=>x.id===id); if(!item)return; state.editingInteractionId=id; $("interactionDate").value=item.date||today(); $("interactionType").value=item.type||"rencontre"; $("duration").value=String(Number(item.duration)||0); $("occasion").value=item.occasion||""; $("interactionModalTitle").textContent="Modifier interaction"; $("saveInteractionBtn").textContent="Enregistrer les modifications"; showError("interactionError",""); openModal("interactionModal"); }
-  function deleteInteraction(id) { const p=state.people.find(x=>x.id===state.selectedId); const item=p?.interactions?.find(x=>x.id===id); if(!item)return; state.pendingDeleteInteractionId=id; $("deleteInteractionText").textContent="L’interaction du "+formatDate(item.date)+" sera supprimée définitivement."; openModal("deleteInteractionModal"); }
-  function confirmDeleteInteraction() { const p=state.people.find(x=>x.id===state.selectedId); if(!p){closeModal("deleteInteractionModal");return;} p.interactions=(p.interactions||[]).filter(x=>x.id!==state.pendingDeleteInteractionId); state.pendingDeleteInteractionId=null; persist(); closeModal("deleteInteractionModal"); renderDetail(); }
+  function openInteractionModal() { state.editingInteractionId=null; $("interactionForm").reset(); $("interactionDate").value=today(); $("duration").value="30"; $("interactionModalTitle").textContent="Nouvelle interaction"; $("saveInteractionBtn").textContent="Enregistrer interaction"; $("deleteInteractionBtn").classList.add("hidden"); showError("interactionError",""); openModal("interactionModal"); }
+  function editInteraction(id) { const p=state.people.find(x=>x.id===state.selectedId); const item=p?.interactions?.find(x=>x.id===id); if(!item)return; state.editingInteractionId=id; $("interactionDate").value=item.date||today(); $("interactionType").value=item.type||"rencontre"; $("duration").value=String(Number(item.duration)||0); $("occasion").value=item.occasion||""; $("interactionModalTitle").textContent="Modifier interaction"; $("saveInteractionBtn").textContent="Enregistrer les modifications"; $("deleteInteractionBtn").classList.remove("hidden"); showError("interactionError",""); openModal("interactionModal"); }
+  function confirmDeleteInteraction() { const p=state.people.find(x=>x.id===state.selectedId); if(!p||!state.editingInteractionId)return; p.interactions=(p.interactions||[]).filter(x=>x.id!==state.editingInteractionId); state.editingInteractionId=null; persist(); closeModal("interactionModal"); renderDetail(); }
+
   $("personForm").addEventListener("submit",event=>{
     event.preventDefault();
-    const firstName=$("firstName").value.trim(),lastName=$("lastName").value.trim(),birthDate=$("birthDate").value;
+    const firstName=$("firstName").value.trim(),lastName=$("lastName").value.trim(),birthDate=$("birthDate").value,sex=$("personSex").value,relationship=$("personRelationship").value;
     if(!firstName||!lastName){showError("personError","Renseigne le prénom et le nom.");return;}
     if(birthDate&&birthDate>today()){showError("personError","La date de naissance ne peut pas être dans le futur.");return;}
-    if(state.editingPerson) { const p=state.people.find(x=>x.id===state.selectedId); if(!p)return; p.firstName=firstName; p.lastName=lastName; p.birthDate=birthDate||""; persist(); closeModal("personModal"); renderDetail(); renderHome(); } else { state.people.push({id:makeId(),firstName,lastName,birthDate:birthDate||undefined,interactions:[]}); persist(); closeModal("personModal"); state.search=""; renderHome(); } state.editingPerson=false;
+    if(state.editingPerson) { const p=state.people.find(x=>x.id===state.selectedId); if(!p)return; p.firstName=firstName; p.lastName=lastName; p.birthDate=birthDate||""; p.sex=sex; p.relationship=relationship; persist(); closeModal("personModal"); renderDetail(); renderHome(); } else { state.people.push({id:makeId(),firstName,lastName,birthDate:birthDate||undefined,sex,relationship,interactions:[]}); persist(); closeModal("personModal"); state.search=""; renderHome(); } state.editingPerson=false;
   });
   $("interactionForm").addEventListener("submit",event=>{
     event.preventDefault();
