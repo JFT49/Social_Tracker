@@ -49,7 +49,7 @@
       const last=latest(person), days=last?daysSince(last.date):null;
       return `<div class="personCardWrap"><button class="personCard" type="button" data-person="${escapeHtml(person.id)}">
         <span class="personInfo"><strong>${escapeHtml(person.firstName)} ${escapeHtml(person.lastName)}</strong><span class="personMeta">${person.sex==="homme"?'<span class="sexSymbol" aria-label="Homme">♂</span>':person.sex==="femme"?'<span class="sexSymbol" aria-label="Femme">♀</span>':""}${person.relationship?'<span>'+escapeHtml(person.relationship)+'</span>':""}</span>
-          ${last ? `<span>Dernier échange</span><span>${escapeHtml(formatDate(last.date))}</span>` : "<span>Pas encore d'interaction</span>"}
+          ${last ? `<span class="lastExchange"><span>Dernier échange</span><strong>${escapeHtml(formatDate(last.date))}</strong></span>` : "<span>Pas encore d'interaction</span>"}
         </span>
         <span class="daysCounter"><strong>${days===null?"—":days}</strong><span>${days===null?"jour":days===1?"jour":"jours"}</span></span><span class="personArrow" aria-hidden="true">›</span>
       </button></div>`;
@@ -64,7 +64,8 @@
     $("deletePersonBtn").onclick=()=>deletePerson(person.id);
     $("editPersonBtn").onclick=()=>openEditPerson(person);
     $("detailName").textContent=person.firstName+" "+person.lastName;
-    $("detailBirth").textContent=(person.sex==="homme"?"♂ Homme":person.sex==="femme"?"♀ Femme":"Sexe non renseigné")+(person.relationship?" · "+person.relationship:" · Lien non renseigné")+(person.birthDate?" · Né(e) le "+formatDate(person.birthDate):"");
+    $("detailBirth").textContent=person.birthDate?"Né(e) le "+formatDate(person.birthDate):"Date de naissance non renseignée";
+    $("detailMeta").textContent=(person.sex==="homme"?"♂ Homme":person.sex==="femme"?"♀ Femme":"Sexe non renseigné")+" · "+(person.relationship||"Lien non renseigné");
     $("interactionCount").textContent=String((person.interactions||[]).length);
     $("lastDays").textContent=days===null?"—":days+" j";
     $("lastDate").textContent=last?formatDate(last.date):"À venir";
