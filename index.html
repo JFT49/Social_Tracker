@@ -60,9 +60,9 @@
 </div>
 <div class="overlay" id="interactionModal" role="dialog" aria-modal="true" aria-hidden="true">
   <form class="dialog" id="interactionForm"><div class="dialogTop"><div><div class="kicker">UN MOMENT À RETENIR</div><h2 id="interactionModalTitle">Nouvelle interaction</h2></div><button type="button" class="iconButton" data-close="interactionModal" aria-label="Fermer">×</button></div>
+    <label>Type d'interaction<select id="interactionType"><option value="appel">Appel</option><option value="message">Message</option><option value="rencontre" selected>Rencontre</option></select></label>
     <label>Occasion / désignation<input id="occasion" maxlength="160" placeholder="Ex. Déjeuner, prendre des nouvelles…"></label>
     <label>Date<input id="interactionDate" type="date" required></label>
-    <label>Type d'interaction<select id="interactionType"><option value="appel">Appel</option><option value="message">Message</option><option value="rencontre" selected>Rencontre</option></select></label>
     <label id="interactionDirectionField" class="hidden">Sens de l'échange<select id="interactionDirection"><option value="emis">Émis</option><option value="recu">Reçu</option></select></label>
     <label id="interactionPlaceField">Lieu de la rencontre<input id="interactionPlace" maxlength="160" placeholder="Ex. Restaurant, domicile…"></label>
     <div id="durationField" class="durationField"><span class="fieldLabel">Durée</span><div class="durationInputs"><label>Heures<input id="durationHours" type="number" min="0" max="100000" value="0" inputmode="numeric"></label><label>Minutes<input id="durationMinutes" type="number" min="0" max="59" value="0" inputmode="numeric"></label></div></div>
