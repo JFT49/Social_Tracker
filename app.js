@@ -48,8 +48,7 @@
     $("peopleList").innerHTML = sorted.length ? sorted.map(person => {
       const last=latest(person), days=last?daysSince(last.date):null;
       return `<div class="personCardWrap"><button class="personCard" type="button" data-person="${escapeHtml(person.id)}">
-        <span class="avatar">${escapeHtml(initials(person))}</span>
-        <span class="personInfo"><strong>${escapeHtml(person.firstName)} ${escapeHtml(person.lastName)}</strong>
+        <span class="personInfo"><strong>${escapeHtml(person.firstName)} ${escapeHtml(person.lastName)}</strong><span class="personMeta">${person.sex==="homme"?'<span class="sexSymbol" aria-label="Homme">♂</span>':person.sex==="femme"?'<span class="sexSymbol" aria-label="Femme">♀</span>':""}${person.relationship?'<span>'+escapeHtml(person.relationship)+'</span>':""}</span>
           ${last ? `<span>Dernier échange</span><span>${escapeHtml(formatDate(last.date))}</span>` : "<span>Pas encore d'interaction</span>"}
         </span>
         <span class="daysCounter"><strong>${days===null?"—":days}</strong><span>${days===null?"jour":days===1?"jour":"jours"}</span></span><span class="personArrow" aria-hidden="true">›</span>
@@ -62,19 +61,17 @@
     const person=state.people.find(p=>p.id===state.selectedId);
     if(!person){showHome();return;}
     const last=latest(person), days=last?daysSince(last.date):null;
-    $("detailAvatar").textContent=initials(person);
     $("deletePersonBtn").onclick=()=>deletePerson(person.id);
     $("editPersonBtn").onclick=()=>openEditPerson(person);
     $("detailName").textContent=person.firstName+" "+person.lastName;
-    $("detailBirth").textContent=person.birthDate?"Né(e) le "+formatDate(person.birthDate):"Date de naissance non renseignée";
+    $("detailBirth").textContent=(person.sex==="homme"?"♂ Homme":person.sex==="femme"?"♀ Femme":"Sexe non renseigné")+(person.relationship?" · "+person.relationship:" · Lien non renseigné")+(person.birthDate?" · Né(e) le "+formatDate(person.birthDate):"");
     $("interactionCount").textContent=String((person.interactions||[]).length);
     $("lastDays").textContent=days===null?"—":days+" j";
     $("lastDate").textContent=last?formatDate(last.date):"À venir";
     const items=(person.interactions||[]).slice().sort((a,b)=>(b.date||"").localeCompare(a.date||""));
-    $("interactionList").innerHTML=items.length?items.map(item=>`<article class="interactionRow"><div class="interactionIcon" aria-hidden="true">${symbols[item.type]||"•"}</div><div class="interactionCopy"><strong>${escapeHtml(labels[item.type]||"Interaction")}</strong><span>${escapeHtml(formatDate(item.date))} · ${Math.max(0,Number(item.duration)||0)} min</span><p>${escapeHtml(item.occasion)}</p></div><div class="interactionActions"><button class="interactionActionButton" type="button" data-edit-interaction="${escapeHtml(item.id)}" aria-label="Modifier">✎</button><button class="interactionActionButton delete" type="button" data-delete-interaction="${escapeHtml(item.id)}" aria-label="Supprimer">×</button></div></article>`).join(""):`<div class="emptyHistory"><span class="emptySymbol" aria-hidden="true">▦</span><strong>Pas encore d'échange noté</strong><span>Votre premier contact apparaîtra ici.</span><button class="textButton" id="emptyInteractionBtn" type="button">Ajouter une interaction →</button></div>`;
+    $("interactionList").innerHTML=items.length?items.map(item=>`<article class="interactionRow" data-interaction="${escapeHtml(item.id)}" role="button" tabindex="0" aria-label="Modifier cette interaction"><div class="interactionIcon" aria-hidden="true">${symbols[item.type]||"•"}</div><div class="interactionCopy"><strong>${escapeHtml(labels[item.type]||"Interaction")}</strong><span>${escapeHtml(formatDate(item.date))} · ${Math.max(0,Number(item.duration)||0)} min</span><p>${escapeHtml(item.occasion)}</p></div></article>`.join(""):`<div class="emptyHistory"><span class="emptySymbol" aria-hidden="true">▦</span><strong>Pas encore d'échange noté</strong><span>Votre premier contact apparaîtra ici.</span><button class="textButton" id="emptyInteractionBtn" type="button">Ajouter une interaction →</button></div>`;
     $("emptyInteractionBtn")?.addEventListener("click",openInteractionModal);
-    $("interactionList").querySelectorAll("[data-edit-interaction]").forEach(b=>b.addEventListener("click",()=>editInteraction(b.dataset.editInteraction)));
-    $("interactionList").querySelectorAll("[data-delete-interaction]").forEach(b=>b.addEventListener("click",()=>deleteInteraction(b.dataset.deleteInteraction)));
+    $("interactionList").querySelectorAll("[data-interaction]").forEach(row=>{row.addEventListener("click",()=>editInteraction(row.dataset.interaction));row.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();editInteraction(row.dataset.interaction);}});});
   }
   function deletePerson(id) {
     const person=state.people.find(item=>item.id===id);
