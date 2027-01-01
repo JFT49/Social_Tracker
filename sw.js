@@ -1,6 +1,6 @@
 "use strict";
 
-const CACHE_NAME = "social-tracker-shell-v12";
+const CACHE_NAME = "social-tracker-shell-v13";
 const APP_SHELL = [
   "./",
   "./index.html",
