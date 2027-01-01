@@ -1,8 +1,10 @@
 (() => {
   "use strict";
   const STORAGE_KEY = "social-tracker-v2";
+  const RELATIONSHIP_KEY = "social-tracker-relationship-types-v1";
+  const DEFAULT_RELATIONSHIPS = ["Père","Mère","Frère","Sœur","Amis","Amies","Connaissance"];
   const $ = id => document.getElementById(id);
-  const state = { people: loadPeople(), selectedId: null, search: "", pendingDeleteId: null, pendingDeleteInteractionId: null, editingPerson: false, editingInteractionId: null };
+  const state = { people: loadPeople(), selectedId: null, search: "", pendingDeleteId: null, pendingDeleteInteractionId: null, editingPerson: false, editingInteractionId: null, relationshipTypes: loadRelationshipTypes() };
   const labels = { appel: "Appel", message: "Message", rencontre: "Rencontre" };
   const symbols = { appel: "☎", message: "✉", rencontre: "♧" };
 
@@ -11,12 +13,30 @@
     catch { return []; }
   }
   function persist() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.people)); } catch { alert("Impossible d'enregistrer les données dans ce navigateur."); } }
+
+  function loadRelationshipTypes() {
+    try { const saved=JSON.parse(localStorage.getItem(RELATIONSHIP_KEY)||"null"); return Array.isArray(saved)?[...new Set([...DEFAULT_RELATIONSHIPS,...saved].filter(x=>typeof x==="string"&&x.trim()))]:DEFAULT_RELATIONSHIPS.slice(); }
+    catch { return DEFAULT_RELATIONSHIPS.slice(); }
+  }
+  function persistRelationshipTypes() { localStorage.setItem(RELATIONSHIP_KEY,JSON.stringify(state.relationshipTypes)); }
+  function renderRelationshipOptions(selected="") {
+    const select=$("personRelationship");
+    select.innerHTML='<option value="">Non renseigné</option>'+state.relationshipTypes.map(value=>'<option value="'+escapeHtml(value)+'">'+escapeHtml(value)+'</option>').join("");
+    select.value=state.relationshipTypes.includes(selected)?selected:"";
+  }
+  function renderRelationshipSettings() {
+    $("relationshipTypeList").innerHTML=state.relationshipTypes.map(value=>'<span class="relationshipTypeChip">'+escapeHtml(value)+(DEFAULT_RELATIONSHIPS.includes(value)?"":' <button type="button" data-remove-relationship="'+escapeHtml(value)+'" aria-label="Retirer">×</button>')+'</span>').join("");
+    $("relationshipTypeList").querySelectorAll("[data-remove-relationship]").forEach(button=>button.addEventListener("click",()=>{
+      state.relationshipTypes=state.relationshipTypes.filter(x=>x!==button.dataset.removeRelationship);
+      persistRelationshipTypes(); renderRelationshipSettings(); renderRelationshipOptions($("personRelationship").value);
+    }));
+  }
+
   function today() { const d = new Date(); return [d.getFullYear(), String(d.getMonth()+1).padStart(2,"0"), String(d.getDate()).padStart(2,"0")].join("-"); }
   function dateValue(value) { if (!value) return null; const [y,m,d] = value.split("-").map(Number); return new Date(y,m-1,d,12); }
   function formatDate(value) { const d = dateValue(value); return d && !Number.isNaN(d.getTime()) ? new Intl.DateTimeFormat("fr-FR",{day:"numeric",month:"long",year:"numeric"}).format(d) : "Date inconnue"; }
   function daysSince(value) { const d=dateValue(value), now=dateValue(today()); return d ? Math.max(0,Math.floor((now-d)/86400000)) : null; }
   function latest(person) { return (person.interactions || []).slice().sort((a,b)=>(b.date||"").localeCompare(a.date||""))[0] || null; }
-  function initials(person) { return ((person.firstName || "?").trim()[0] || "?").toLocaleUpperCase("fr-FR") + ((person.lastName || "").trim()[0] || "").toLocaleUpperCase("fr-FR"); }
   function escapeHtml(value) { return String(value ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
   function makeId() { return globalThis.crypto?.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2); }
 
