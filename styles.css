@@ -96,3 +96,9 @@
 .timeTotalItem svg{width:18px;height:18px;flex-basis:18px}
 .timeTotalItem span{font-size:clamp(10px,2.8vw,13px);white-space:nowrap;letter-spacing:-.2px}
 @media(max-width:360px){.timeTotals{gap:6px}.timeTotals .timeTotalItem{gap:5px;padding:9px 5px}.timeTotalItem svg{width:16px;height:16px;flex-basis:16px}.timeTotalItem span{font-size:10px}}
+
+
+/* Aligner précisément les icônes et les durées dans les compteurs */
+.timeTotals .timeTotalItem{align-items:center}
+.timeTotals .timeTotalItem svg{display:block;align-self:center;margin:0;vertical-align:middle}
+.timeTotals .timeTotalItem span{display:block;margin:0;line-height:1.2;}
