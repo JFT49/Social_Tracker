@@ -33,7 +33,7 @@
         <p>Un petit rappel pour prendre des nouvelles des personnes qui comptent.</p>
         <button class="primaryButton" id="newPersonBtn" type="button"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg> Nouveau suivi</button>
       </div>
-      <div class="welcomeArt" aria-hidden="true"><div class="orbit"><svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"/></svg></div><span class="sparkleOne">✳</span><span class="sparkleTwo">✦</span><span class="artNote">stay<br>connected</span></div>
+      <div class="welcomeArt" aria-hidden="true"><div class="orbit"><svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"/></svg></div><span class="sparkleOne">✳</span><span class="sparkleTwo">✦</span></div>
     </section>
     <section class="listSection">
       <div class="sectionHeading"><div><div class="kicker">VOTRE CERCLE</div><h2>Personnes suivies <span id="peopleCount">0</span></h2></div><div class="sortHint">Par ordre alphabétique</div></div>
@@ -44,7 +44,7 @@
   <section class="detailPage hidden" id="detailView">
     <div class="profileHeader"><div class="profileCopy"><div class="kicker">FICHE PERSONNELLE</div><h1 id="detailName"></h1><p id="detailBirth"></p><p id="detailMeta"></p></div></div><div class="profileActions"><button class="editProfileButton" id="editPersonBtn" type="button">✎ Modifier les informations</button><button class="deleteProfileButton" id="deletePersonBtn" type="button"><svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m4 4v6m6-6v6"/></svg> Supprimer cette personne</button></div>
     <div class="detailStats"><div><span>INTERACTIONS</span><strong id="interactionCount">0</strong></div><div><span>DERNIER CONTACT</span><strong id="lastDays">—</strong></div><div><span>DEPUIS</span><strong id="lastDate">À venir</strong></div></div>
-    <div class="timeTotals"><div><span>TEMPS TOTAL DES APPELS</span><strong id="totalCallTime">0 min</strong></div><div><span>TEMPS TOTAL DES RENCONTRES</span><strong id="totalMeetingTime">0 min</strong></div></div>
+    <div class="timeTotals"><div id="totalCallTime" class="timeTotalItem" aria-label="Temps total des appels"></div><div id="totalMeetingTime" class="timeTotalItem" aria-label="Temps total des rencontres"></div></div>
     <div class="historyHeading"><div><div class="kicker">GARDER LE FIL</div><h2>Historique</h2></div><button class="primaryButton" id="newInteractionBtn" type="button"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg> Nouvelle interaction</button></div>
     <div class="historyCard" id="interactionList"></div>
   </section>
@@ -60,12 +60,12 @@
 </div>
 <div class="overlay" id="interactionModal" role="dialog" aria-modal="true" aria-hidden="true">
   <form class="dialog" id="interactionForm"><div class="dialogTop"><div><div class="kicker">UN MOMENT À RETENIR</div><h2 id="interactionModalTitle">Nouvelle interaction</h2></div><button type="button" class="iconButton" data-close="interactionModal" aria-label="Fermer">×</button></div>
+    <label>Occasion / désignation<input id="occasion" maxlength="160" placeholder="Ex. Déjeuner, prendre des nouvelles…"></label>
     <label>Date<input id="interactionDate" type="date" required></label>
     <label>Type d'interaction<select id="interactionType"><option value="appel">Appel</option><option value="message">Message</option><option value="rencontre" selected>Rencontre</option></select></label>
     <label id="interactionDirectionField" class="hidden">Sens de l'échange<select id="interactionDirection"><option value="emis">Émis</option><option value="recu">Reçu</option></select></label>
     <label id="interactionPlaceField">Lieu de la rencontre<input id="interactionPlace" maxlength="160" placeholder="Ex. Restaurant, domicile…"></label>
-    <label id="durationField">Durée (minutes)<div class="durationWrap"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><input id="duration" type="number" min="0" max="100000" value="30" required></div></label>
-    <label>Occasion / désignation<input id="occasion" maxlength="160" required placeholder="Ex. Déjeuner, prendre des nouvelles…"></label>
+    <label id="durationField">Durée<div class="durationInputs"><label>Heures<input id="durationHours" type="number" min="0" max="100000" value="0" inputmode="numeric"></label><label>Minutes<input id="durationMinutes" type="number" min="0" max="59" value="0" inputmode="numeric"></label></div></label>
     <p class="formError" id="interactionError" role="alert"></p><button class="primaryButton fullButton" id="saveInteractionBtn" type="submit">Enregistrer interaction</button><button class="dangerButton fullButton hidden" id="deleteInteractionBtn" type="button">Supprimer cette interaction</button>
   </form>
 </div>
