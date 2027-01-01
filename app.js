@@ -5,8 +5,7 @@
   const DEFAULT_RELATIONSHIPS = ["Père","Mère","Frère","Sœur","Amis","Amies","Connaissance"];
   const $ = id => document.getElementById(id);
   const state = { people: loadPeople(), selectedId: null, search: "", pendingDeleteId: null, pendingDeleteInteractionId: null, editingPerson: false, editingInteractionId: null, relationshipTypes: loadRelationshipTypes() };
-  const labels = { appel: "Appel", message: "Message", rencontre: "Rencontre" };
-  const symbols = { appel: "☎", message: "✉", rencontre: "♧" };
+  const symbols = { appel: "☎", message: "✉", rencontre: "🤝" };
 
   function loadPeople() {
     try { const data = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); return Array.isArray(data) ? data : []; }
@@ -15,7 +14,7 @@
   function persist() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.people)); } catch { alert("Impossible d'enregistrer les données dans ce navigateur."); } }
 
   function loadRelationshipTypes() {
-    try { const saved=JSON.parse(localStorage.getItem(RELATIONSHIP_KEY)||"null"); return Array.isArray(saved)?[...new Set([...DEFAULT_RELATIONSHIPS,...saved].filter(x=>typeof x==="string"&&x.trim()))]:DEFAULT_RELATIONSHIPS.slice(); }
+    try { const saved=JSON.parse(localStorage.getItem(RELATIONSHIP_KEY)||"null"); return Array.isArray(saved)?[...new Set(saved.filter(x=>typeof x==="string"&&x.trim()))]:DEFAULT_RELATIONSHIPS.slice(); }
     catch { return DEFAULT_RELATIONSHIPS.slice(); }
   }
   function persistRelationshipTypes() { localStorage.setItem(RELATIONSHIP_KEY,JSON.stringify(state.relationshipTypes)); }
@@ -25,7 +24,7 @@
     select.value=options.includes(selected)?selected:"";
   }
   function renderRelationshipSettings() {
-    $("relationshipTypeList").innerHTML=state.relationshipTypes.map(value=>'<span class="relationshipTypeChip">'+escapeHtml(value)+(DEFAULT_RELATIONSHIPS.includes(value)?"":' <button type="button" data-remove-relationship="'+escapeHtml(value)+'" aria-label="Retirer">×</button>')+'</span>').join("");
+    $("relationshipTypeList").innerHTML=state.relationshipTypes.map(value=>'<span class="relationshipTypeChip">'+escapeHtml(value)+' <button type="button" data-remove-relationship="'+escapeHtml(value)+'" aria-label="Supprimer ce type de lien">×</button></span>').join("");
     $("relationshipTypeList").querySelectorAll("[data-remove-relationship]").forEach(button=>button.addEventListener("click",()=>{
       state.relationshipTypes=state.relationshipTypes.filter(x=>x!==button.dataset.removeRelationship);
       persistRelationshipTypes(); renderRelationshipSettings(); renderRelationshipOptions($("personRelationship").value);
@@ -49,7 +48,6 @@
       const last=latest(person), days=last?daysSince(last.date):null;
       return `<div class="personCardWrap"><button class="personCard" type="button" data-person="${escapeHtml(person.id)}">
         <span class="personInfo"><strong>${escapeHtml(person.firstName)} ${escapeHtml(person.lastName)}</strong><span class="personMeta">${person.sex==="homme"?'<span class="sexSymbol" aria-label="Homme">♂</span>':person.sex==="femme"?'<span class="sexSymbol" aria-label="Femme">♀</span>':""}${person.relationship?'<span>'+escapeHtml(person.relationship)+'</span>':""}</span>
-          ${last ? `<span class="lastExchange"><span>Dernier échange</span><strong>${escapeHtml(formatDate(last.date))}</strong></span>` : "<span>Pas encore d'interaction</span>"}
         </span>
         <span class="daysCounter"><strong>${days===null?"—":days}</strong><span>${days===null?"jour":days===1?"jour":"jours"}</span></span><span class="personArrow" aria-hidden="true">›</span>
       </button></div>`;
@@ -70,7 +68,7 @@
     $("lastDays").textContent=days===null?"—":days+" j";
     $("lastDate").textContent=last?formatDate(last.date):"À venir";
     const items=(person.interactions||[]).slice().sort((a,b)=>(b.date||"").localeCompare(a.date||""));
-    $("interactionList").innerHTML=items.length?items.map(item=>`<article class="interactionRow" data-interaction="${escapeHtml(item.id)}" role="button" tabindex="0" aria-label="Modifier cette interaction"><div class="interactionIcon" aria-hidden="true">${symbols[item.type]||"•"}</div><div class="interactionCopy"><strong>${escapeHtml(labels[item.type]||"Interaction")}</strong><span>${escapeHtml(formatDate(item.date))} · ${Math.max(0,Number(item.duration)||0)} min</span><p>${escapeHtml(item.occasion)}</p></div></article>`).join(""):`<div class="emptyHistory"><span class="emptySymbol" aria-hidden="true">▦</span><strong>Pas encore d'échange noté</strong><span>Votre premier contact apparaîtra ici.</span><button class="textButton" id="emptyInteractionBtn" type="button">Ajouter une interaction →</button></div>`;
+    $("interactionList").innerHTML=items.length?items.map(item=>`<article class="interactionRow" data-interaction="${escapeHtml(item.id)}" role="button" tabindex="0" aria-label="Modifier cette interaction"><div class="interactionIcon" aria-hidden="true">${symbols[item.type]||"•"}</div><div class="interactionCopy"><strong>${escapeHtml(item.occasion||"Interaction")}</strong><span>${escapeHtml(formatDate(item.date))} · ${Math.max(0,Number(item.duration)||0)} min</span></div></article>`).join(""):`<div class="emptyHistory"><span class="emptySymbol" aria-hidden="true">▦</span><strong>Pas encore d'échange noté</strong><span>Votre premier contact apparaîtra ici.</span><button class="textButton" id="emptyInteractionBtn" type="button">Ajouter une interaction →</button></div>`;
     $("emptyInteractionBtn")?.addEventListener("click",openInteractionModal);
     $("interactionList").querySelectorAll("[data-interaction]").forEach(row=>{row.addEventListener("click",()=>editInteraction(row.dataset.interaction));row.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();editInteraction(row.dataset.interaction);}});});
   }
