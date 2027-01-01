@@ -36,6 +36,7 @@
   function formatDate(value) { const d = dateValue(value); return d && !Number.isNaN(d.getTime()) ? new Intl.DateTimeFormat("fr-FR",{day:"numeric",month:"long",year:"numeric"}).format(d) : "Date inconnue"; }
   function daysSince(value) { const d=dateValue(value), now=dateValue(today()); return d ? Math.max(0,Math.floor((now-d)/86400000)) : null; }
   function latest(person) { return (person.interactions || []).slice().sort((a,b)=>(b.date||"").localeCompare(a.date||""))[0] || null; }
+  function formatDuration(value) { const total=Math.max(0,Math.floor(Number(value)||0)); const hours=Math.floor(total/60),minutes=total%60; return [hours?hours+" h":"",minutes?minutes+" min":"",!hours&&!minutes?"0 min":""].filter(Boolean).join(" "); }
   function escapeHtml(value) { return String(value ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
   function makeId() { return globalThis.crypto?.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2); }
 
@@ -70,8 +71,13 @@
     $("interactionCount").textContent=String((person.interactions||[]).length);
     $("lastDays").textContent=days===null?"—":days+" j";
     $("lastDate").textContent=last?formatDate(last.date):"À venir";
-    const items=(person.interactions||[]).slice().sort((a,b)=>(b.date||"").localeCompare(a.date||""));
-    $("interactionList").innerHTML=items.length?items.map(item=>`<article class="interactionRow" data-interaction="${escapeHtml(item.id)}" role="button" tabindex="0" aria-label="Modifier cette interaction"><div class="interactionIcon" aria-hidden="true">${symbols[item.type]||"•"}</div><div class="interactionCopy"><strong>${escapeHtml(item.occasion||"Interaction")}</strong><span>${escapeHtml(formatDate(item.date))} · ${Math.max(0,Number(item.duration)||0)} min</span>${item.type==="rencontre"&&item.place?'<span class="interactionExtra">Lieu : '+escapeHtml(item.place)+'</span>':""}${(item.type==="appel"||item.type==="message")&&item.direction?'<span class="interactionExtra">'+escapeHtml(item.direction==="emis"?"Émis":"Reçu")+'</span>':""}</div></article>`).join(""):`<div class="emptyHistory"><span class="emptySymbol" aria-hidden="true">▦</span><strong>Pas encore d'échange noté</strong><span>Votre premier contact apparaîtra ici.</span><button class="textButton" id="emptyInteractionBtn" type="button">Ajouter une interaction →</button></div>`;
+    const interactions=person.interactions||[];
+    const totalCalls=interactions.filter(item=>item.type==="appel").reduce((sum,item)=>sum+Math.max(0,Number(item.duration)||0),0);
+    const totalMeetings=interactions.filter(item=>item.type==="rencontre").reduce((sum,item)=>sum+Math.max(0,Number(item.duration)||0),0);
+    $("totalCallTime").textContent=formatDuration(totalCalls);
+    $("totalMeetingTime").textContent=formatDuration(totalMeetings);
+    const items=interactions.slice().sort((a,b)=>(b.date||"").localeCompare(a.date||""));
+    $("interactionList").innerHTML=items.length?items.map(item=>`<article class="interactionRow" data-interaction="${escapeHtml(item.id)}" role="button" tabindex="0" aria-label="Modifier cette interaction"><div class="interactionIcon" aria-hidden="true">${symbols[item.type]||"•"}</div><div class="interactionCopy"><strong>${escapeHtml(item.occasion||"Interaction")}</strong><span>${escapeHtml(formatDate(item.date))}${item.type==="appel"||item.type==="rencontre"?" · "+formatDuration(item.duration):""}</span>${item.type==="rencontre"&&item.place?'<span class="interactionExtra">Lieu : '+escapeHtml(item.place)+'</span>':""}${(item.type==="appel"||item.type==="message")&&item.direction?'<span class="interactionExtra">'+escapeHtml(item.direction==="emis"?"Émis":"Reçu")+'</span>':""}</div></article>`).join(""):`<div class="emptyHistory"><span class="emptySymbol" aria-hidden="true">▦</span><strong>Pas encore d'échange noté</strong><span>Votre premier contact apparaîtra ici.</span><button class="textButton" id="emptyInteractionBtn" type="button">Ajouter une interaction →</button></div>`;
     $("emptyInteractionBtn")?.addEventListener("click",openInteractionModal);
     $("interactionList").querySelectorAll("[data-interaction]").forEach(row=>{row.addEventListener("click",()=>editInteraction(row.dataset.interaction));row.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();editInteraction(row.dataset.interaction);}});});
   }
@@ -111,7 +117,7 @@
       link.click();
       link.remove();
       window.setTimeout(()=>URL.revokeObjectURL(url),60000);
-      status.textContent="Export lancé : ST_"+count+"p_"+date+".json";
+      status.textContent="Export lancé : ST_"+count+"p_"+date+".json"; status.classList.remove("hidden");
     } catch(error) {
       console.error("Échec de l'export JSON :",error);
       status.textContent="L'export n'a pas pu être lancé. Réessayez depuis le navigateur.";
@@ -137,6 +143,7 @@
     persist();
     $("settingsPeopleCount").textContent=String(state.people.length);
     $("exportStatus").textContent=imported.length+" personne(s) importée(s), avec toutes leurs interactions. Les doublons ont été conservés.";
+    $("exportStatus").classList.remove("hidden");
     if(state.selectedId)renderDetail();else renderHome();
   }
   async function readImportFile(file) {
@@ -147,10 +154,11 @@
       importPeople(parsed);
     } catch(error) {
       status.textContent=error instanceof SyntaxError?"Le fichier JSON est illisible.":error.message||"Impossible de lire ce fichier.";
+      status.classList.remove("hidden");
     }
     $("importFileInput").value="";
   }
-  function openSettings() {$("settingsPeopleCount").textContent=String(state.people.length);renderRelationshipSettings();openModal("settingsModal");}
+  function openSettings() {$("settingsPeopleCount").textContent=String(state.people.length);$("exportStatus").textContent="";$("exportStatus").classList.add("hidden");renderRelationshipSettings();openModal("settingsModal");}
   function openPerson(id) { state.selectedId=id; $("settingsBtn").classList.add("hidden"); $("homeView").classList.add("hidden"); $("detailView").classList.remove("hidden"); $("backBtn").classList.remove("hidden"); renderDetail(); window.scrollTo({top:0,behavior:"auto"}); }
   function showHome() { state.selectedId=null; $("settingsBtn").classList.remove("hidden"); $("detailView").classList.add("hidden"); $("homeView").classList.remove("hidden"); $("backBtn").classList.add("hidden"); renderHome(); window.scrollTo({top:0,behavior:"auto"}); }
 
@@ -160,6 +168,7 @@
   }
   function closeModal(id) {
     const modal=$(id); modal.classList.remove("open"); modal.setAttribute("aria-hidden","true");
+    if(id==="settingsModal"){$("exportStatus").textContent="";$("exportStatus").classList.add("hidden");}
     if(!document.querySelector(".overlay.open")) document.body.classList.remove("modal-open");
   }
   function showError(id,message) { const el=$(id); el.textContent=message; el.classList.toggle("visible",Boolean(message)); }
@@ -178,8 +187,10 @@
   $("newInteractionBtn").addEventListener("click",openInteractionModal);
   $("interactionType").addEventListener("change",updateInteractionFields);
   function updateInteractionFields() {
-    const isMeeting=$("interactionType").value==="rencontre";
+    const type=$("interactionType").value, isMeeting=type==="rencontre", isMessage=type==="message";
     $("interactionPlaceField").classList.toggle("hidden",!isMeeting);
+    $("durationField").classList.toggle("hidden",isMessage);
+    $("duration").required=!isMessage;
     $("interactionDirectionField").classList.toggle("hidden",isMeeting);
     $("interactionPlace").required=isMeeting;
     $("interactionDirection").required=!isMeeting;
@@ -197,13 +208,12 @@
   });
   $("interactionForm").addEventListener("submit",event=>{
     event.preventDefault();
-    const person=state.people.find(p=>p.id===state.selectedId),date=$("interactionDate").value,occasion=$("occasion").value.trim(),duration=Number($("duration").value);
+    const person=state.people.find(p=>p.id===state.selectedId),date=$("interactionDate").value,occasion=$("occasion").value.trim(),type=$("interactionType").value,duration=type==="message"?0:Number($("duration").value);
     if(!person)return;
     if(!date||date>today()){showError("interactionError","La date doit être renseignée et ne peut pas être dans le futur.");return;}
     if(!occasion){showError("interactionError","Ajoute une occasion ou une petite désignation.");return;}
-    if(!Number.isFinite(duration)||duration<0){showError("interactionError","Renseigne une durée valide.");return;}
+    if(type!=="message"&&(!Number.isFinite(duration)||duration<0)){showError("interactionError","Renseigne une durée valide.");return;}
     person.interactions=person.interactions||[];
-    const type=$("interactionType").value;
     const place=type==="rencontre"?$("interactionPlace").value.trim():"";
     const direction=(type==="appel"||type==="message")?$("interactionDirection").value:"";
     if(type==="rencontre"&&!place){showError("interactionError","Renseigne le lieu de la rencontre.");return;}
