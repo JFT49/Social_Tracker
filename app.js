@@ -5,7 +5,7 @@
   const DEFAULT_RELATIONSHIPS = ["Père","Mère","Frère","Sœur","Amis","Amies","Connaissance"];
   const $ = id => document.getElementById(id);
   const state = { people: loadPeople(), selectedId: null, search: "", pendingDeleteId: null, pendingDeleteInteractionId: null, editingPerson: false, editingInteractionId: null, relationshipTypes: loadRelationshipTypes() };
-  const symbols = { appel: "☎", message: "✉", rencontre: "🤝" };
+  const symbols = { appel: '<svg viewBox="0 0 24 24"><path d="M7 3.5 4.8 5.1c-.8.6-.9 1.7-.5 2.6 2.4 5.1 6.5 9.2 11.6 11.6.9.4 2 .3 2.6-.5l1.6-2.4-5.3-3.2-2.2 2.2a14 14 0 0 1-3.4-3.4l2.2-2.2-3.2-5.3Z"/></svg>', message: '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg>', rencontre: '<svg viewBox="0 0 24 24"><circle cx="8.5" cy="8" r="3"/><circle cx="16.5" cy="8" r="3"/><path d="M2.8 19c.4-3 2.4-4.8 5.7-4.8s5.3 1.8 5.7 4.8M12.5 15c.9-.6 2-.9 3.5-.9 3.1 0 4.9 1.8 5.2 4.9"/></svg>' };
 
   function loadPeople() {
     try { const data = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); return Array.isArray(data) ? data : []; }
@@ -62,8 +62,11 @@
     $("deletePersonBtn").onclick=()=>deletePerson(person.id);
     $("editPersonBtn").onclick=()=>openEditPerson(person);
     $("detailName").textContent=person.firstName+" "+person.lastName;
-    $("detailBirth").textContent=person.birthDate?"Né(e) le "+formatDate(person.birthDate):"Date de naissance non renseignée";
-    $("detailMeta").textContent=(person.sex==="homme"?"♂ Homme":person.sex==="femme"?"♀ Femme":"Sexe non renseigné")+" · "+(person.relationship||"Lien non renseigné");
+    $("detailBirth").textContent=person.birthDate?"Né(e) le "+formatDate(person.birthDate):"";
+    $("detailBirth").classList.toggle("hidden",!person.birthDate);
+    const meta=[person.sex==="homme"?"♂ Homme":person.sex==="femme"?"♀ Femme":"",person.relationship||""].filter(Boolean);
+    $("detailMeta").textContent=meta.join(" · ");
+    $("detailMeta").classList.toggle("hidden",meta.length===0);
     $("interactionCount").textContent=String((person.interactions||[]).length);
     $("lastDays").textContent=days===null?"—":days+" j";
     $("lastDate").textContent=last?formatDate(last.date):"À venir";
@@ -173,8 +176,16 @@
   function openEditPerson(p) { state.editingPerson=true; $("personForm").reset(); $("firstName").value=p.firstName||""; $("lastName").value=p.lastName||""; $("birthDate").value=p.birthDate||""; renderRelationshipOptions(p.relationship||""); $("personSex").value=p.sex||""; $("personModalTitle").textContent="Modifier la personne"; $("savePersonBtn").textContent="Enregistrer les modifications"; showError("personError",""); openModal("personModal"); }
   $("backBtn").addEventListener("click",showHome);
   $("newInteractionBtn").addEventListener("click",openInteractionModal);
-  function openInteractionModal() { state.editingInteractionId=null; $("interactionForm").reset(); $("interactionDate").value=today(); $("duration").value="30"; $("interactionModalTitle").textContent="Nouvelle interaction"; $("saveInteractionBtn").textContent="Enregistrer interaction"; $("deleteInteractionBtn").classList.add("hidden"); showError("interactionError",""); openModal("interactionModal"); }
-  function editInteraction(id) { const p=state.people.find(x=>x.id===state.selectedId); const item=p?.interactions?.find(x=>x.id===id); if(!item)return; state.editingInteractionId=id; $("interactionDate").value=item.date||today(); $("interactionType").value=item.type||"rencontre"; $("duration").value=String(Number(item.duration)||0); $("occasion").value=item.occasion||""; $("interactionModalTitle").textContent="Modifier interaction"; $("saveInteractionBtn").textContent="Enregistrer les modifications"; $("deleteInteractionBtn").classList.remove("hidden"); showError("interactionError",""); openModal("interactionModal"); }
+  $("interactionType").addEventListener("change",updateInteractionFields);
+  function updateInteractionFields() {
+    const isMeeting=$("interactionType").value==="rencontre";
+    $("interactionPlaceField").classList.toggle("hidden",!isMeeting);
+    $("interactionDirectionField").classList.toggle("hidden",isMeeting);
+    $("interactionPlace").required=isMeeting;
+    $("interactionDirection").required=!isMeeting;
+  }
+  function openInteractionModal() { state.editingInteractionId=null; $("interactionForm").reset(); $("interactionDate").value=today(); $("duration").value="30"; $("interactionType").value="rencontre"; $("interactionPlace").value=""; $("interactionDirection").value="emis"; updateInteractionFields(); $("interactionModalTitle").textContent="Nouvelle interaction"; $("saveInteractionBtn").textContent="Enregistrer interaction"; $("deleteInteractionBtn").classList.add("hidden"); showError("interactionError",""); openModal("interactionModal"); }
+  function editInteraction(id) { const p=state.people.find(x=>x.id===state.selectedId); const item=p?.interactions?.find(x=>x.id===id); if(!item)return; state.editingInteractionId=id; $("interactionDate").value=item.date||today(); $("interactionType").value=item.type||"rencontre"; $("duration").value=String(Number(item.duration)||0); $("occasion").value=item.occasion||""; $("interactionPlace").value=item.place||""; $("interactionDirection").value=item.direction||"emis"; updateInteractionFields(); $("interactionModalTitle").textContent="Modifier interaction"; $("saveInteractionBtn").textContent="Enregistrer les modifications"; $("deleteInteractionBtn").classList.remove("hidden"); showError("interactionError",""); openModal("interactionModal"); }
   function confirmDeleteInteraction() { const p=state.people.find(x=>x.id===state.selectedId); if(!p||!state.editingInteractionId)return; p.interactions=(p.interactions||[]).filter(x=>x.id!==state.editingInteractionId); state.editingInteractionId=null; persist(); closeModal("interactionModal"); renderDetail(); }
 
   $("personForm").addEventListener("submit",event=>{
@@ -192,7 +203,11 @@
     if(!occasion){showError("interactionError","Ajoute une occasion ou une petite désignation.");return;}
     if(!Number.isFinite(duration)||duration<0){showError("interactionError","Renseigne une durée valide.");return;}
     person.interactions=person.interactions||[];
-    const updated={date,type:$("interactionType").value,duration,occasion}; if(state.editingInteractionId) { const existing=person.interactions.find(x=>x.id===state.editingInteractionId); if(!existing)return; Object.assign(existing,updated); } else { person.interactions.push({id:makeId(),...updated}); } state.editingInteractionId=null; persist(); closeModal("interactionModal"); renderDetail();
+    const type=$("interactionType").value;
+    const place=type==="rencontre"?$("interactionPlace").value.trim():"";
+    const direction=(type==="appel"||type==="message")?$("interactionDirection").value:"";
+    if(type==="rencontre"&&!place){showError("interactionError","Renseigne le lieu de la rencontre.");return;}
+    const updated={date,type,duration,occasion,place,direction}; if(state.editingInteractionId) { const existing=person.interactions.find(x=>x.id===state.editingInteractionId); if(!existing)return; Object.assign(existing,updated); } else { person.interactions.push({id:makeId(),...updated}); } state.editingInteractionId=null; persist(); closeModal("interactionModal"); renderDetail();
   });
   $("searchInput").addEventListener("input",event=>{state.search=event.target.value;renderHome();const input=$("searchInput");input.focus();input.setSelectionRange(input.value.length,input.value.length);});
   $("clearSearch").addEventListener("click",()=>{state.search="";renderHome();$("searchInput").focus();});
