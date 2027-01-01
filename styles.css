@@ -70,3 +70,8 @@
 .settingsButton{display:grid;place-items:center;}
 .settingsButton svg{display:block;width:23px;height:23px;overflow:visible;}
 .settingsButton svg path{transform-box:fill-box;transform-origin:center;}
+
+
+/* Ajustements demandés : actions centrées, espacement des paramètres et historique */
+.profileActions{justify-content:center;}
+#exportBtn{margin-top:18px;}
