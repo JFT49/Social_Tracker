@@ -21,7 +21,7 @@
   function persistRelationshipTypes() { localStorage.setItem(RELATIONSHIP_KEY,JSON.stringify(state.relationshipTypes)); }
   function renderRelationshipOptions(selected="") {
     const select=$("personRelationship");
-    select.innerHTML='<option value="">Non renseigné</option>'+state.relationshipTypes.map(value=>'<option value="'+escapeHtml(value)+'">'+escapeHtml(value)+'</option>').join("");
+    const options=[...state.relationshipTypes]; if(selected&&!options.includes(selected))options.push(selected); select.innerHTML='<option value="">Non renseigné</option>'+options.map(value=>'<option value="'+escapeHtml(value)+'">'+escapeHtml(value)+'</option>').join("");
     select.value=state.relationshipTypes.includes(selected)?selected:"";
   }
   function renderRelationshipSettings() {
@@ -55,7 +55,7 @@
       </button></div>`;
     }).join("") : `<div class="emptyState"><div class="emptyIcon" aria-hidden="true">${state.search?"⌕":"♡"}</div><h3>${state.search?"Aucun résultat":"Votre cercle commence ici"}</h3><p>${state.search?"Essaie un autre nom.":"Ajoutez une première personne pour garder le fil de vos échanges."}</p>${state.search?"":'<button class="textButton" id="emptyAddBtn" type="button">Ajouter une personne →</button>'}</div>`;
     $("peopleList").querySelectorAll("[data-person]").forEach(button=>button.addEventListener("click",()=>openPerson(button.dataset.person)));
-    $("emptyAddBtn")?.addEventListener("click",()=>openModal("personModal"));
+    $("emptyAddBtn")?.addEventListener("click",()=>$("newPersonBtn").click());
   }
   function renderDetail() {
     const person=state.people.find(p=>p.id===state.selectedId);
