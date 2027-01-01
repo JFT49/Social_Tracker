@@ -42,7 +42,7 @@
     </section>
   </section>
   <section class="detailPage hidden" id="detailView">
-    <div class="profileHeader"><div class="profileAvatar" id="detailAvatar"></div><div class="profileCopy"><div class="kicker">FICHE PERSONNELLE</div><h1 id="detailName"></h1><p id="detailBirth"></p></div></div><div class="profileActions"><button class="editProfileButton" id="editPersonBtn" type="button">✎ Modifier les informations</button><button class="deleteProfileButton" id="deletePersonBtn" type="button"><svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m4 4v6m6-6v6"/></svg> Supprimer cette personne</button></div>
+    <div class="profileHeader"><div class="profileAvatar" id="detailAvatar" class="hidden"></div><div class="profileCopy"><div class="kicker">FICHE PERSONNELLE</div><h1 id="detailName"></h1><p id="detailBirth"></p></div></div><div class="profileActions"><button class="editProfileButton" id="editPersonBtn" type="button">✎ Modifier les informations</button><button class="deleteProfileButton" id="deletePersonBtn" type="button"><svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m4 4v6m6-6v6"/></svg> Supprimer cette personne</button></div>
     <div class="detailStats"><div><span>INTERACTIONS</span><strong id="interactionCount">0</strong></div><div><span>DERNIER CONTACT</span><strong id="lastDays">—</strong></div><div><span>DEPUIS</span><strong id="lastDate">À venir</strong></div></div>
     <div class="historyHeading"><div><div class="kicker">GARDER LE FIL</div><h2>Historique</h2></div><button class="primaryButton" id="newInteractionBtn" type="button"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg> Nouvelle interaction</button></div>
     <div class="historyCard" id="interactionList"></div>
@@ -53,7 +53,7 @@
   <form class="dialog" id="personForm"><div class="dialogTop"><div><div class="kicker">AGRANDIR VOTRE CERCLE</div><h2 id="personModalTitle">Nouveau suivi</h2></div><button type="button" class="iconButton" data-close="personModal" aria-label="Fermer">×</button></div>
     <label>Prénom<input id="firstName" required maxlength="70" placeholder="Ex. Camille"></label>
     <label>Nom<input id="lastName" required maxlength="70" placeholder="Ex. Martin"></label>
-    <label>Date de naissance <small>(facultative)</small><input id="birthDate" type="date"></label>
+    <label>Date de naissance <small>(facultative)</small><input id="birthDate" type="date"></label><label>Sexe<select id="personSex"><option value="">Non renseigné</option><option value="homme">♂ Homme</option><option value="femme">♀ Femme</option></select></label><label>Lien avec cette personne<select id="personRelationship"></select></label>
     <p class="formError" id="personError" role="alert"></p><button class="primaryButton fullButton" id="savePersonBtn" type="submit">Enregistrer la personne</button>
   </form>
 </div>
@@ -63,17 +63,17 @@
     <label>Type d'interaction<select id="interactionType"><option value="appel">📞 Appel</option><option value="message">💬 Message</option><option value="rencontre" selected>🤝 Rencontre</option></select></label>
     <label>Durée (minutes)<div class="durationWrap"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><input id="duration" type="number" min="0" max="100000" value="30" required></div></label>
     <label>Occasion / désignation<input id="occasion" maxlength="160" required placeholder="Ex. Déjeuner, prendre des nouvelles…"></label>
-    <p class="formError" id="interactionError" role="alert"></p><button class="primaryButton fullButton" id="saveInteractionBtn" type="submit">Enregistrer interaction</button>
+    <p class="formError" id="interactionError" role="alert"></p><button class="primaryButton fullButton" id="saveInteractionBtn" type="submit">Enregistrer interaction</button><button class="dangerButton fullButton hidden" id="deleteInteractionBtn" type="button">Supprimer cette interaction</button>
   </form>
 </div>
 <div class="overlay" id="settingsModal" role="dialog" aria-modal="true" aria-hidden="true">
   <section class="dialog settingsDialog"><div class="dialogTop"><div><div class="kicker">VOS DONNÉES</div><h2>Paramètres</h2></div><button type="button" class="iconButton" data-close="settingsModal" aria-label="Fermer">×</button></div>
     <p class="settingsDescription">Conservez une copie de votre carnet de liens sur votre appareil.</p>
     <div class="settingsSummary"><span>Personnes enregistrées</span><strong id="settingsPeopleCount">0</strong></div>
-    <button class="primaryButton fullButton" id="exportBtn" type="button"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/></svg> Exporter toutes les données (.json)</button>
+    <button class="primaryButton fullButton dataFileButton" id="exportBtn" type="button"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/></svg> Exporter toutes les données (.json)</button>
     <input id="importFileInput" type="file" accept=".json,application/json" hidden>
-    <button class="secondaryButton fullButton importButton" id="importBtn" type="button"><svg viewBox="0 0 24 24"><path d="M12 16V4m-5 5 5-5 5 5M4 17v4h16v-4"/></svg> Importer un fichier de données (.json)</button>
-    <p class="settingsFootnote">Le fichier contient les personnes suivies et l'ensemble de leurs interactions. Il est enregistré dans les téléchargements de votre appareil.</p><p class="exportStatus" id="exportStatus" role="status" aria-live="polite"></p>
+    <button class="primaryButton fullButton dataFileButton" id="importBtn" type="button"><svg viewBox="0 0 24 24"><path d="M12 16V4m-5 5 5-5 5 5M4 17v4h16v-4"/></svg> Importer un fichier de données (.json)</button>
+    <div class="relationshipSettings"><h3>Types de lien</h3><p class="settingsFootnote">Ajoutez vos propres catégories de relation.</p><div class="relationshipAdd"><input id="newRelationshipType" maxlength="40" placeholder="Nouveau type de lien"><button id="addRelationshipTypeBtn" type="button">Ajouter</button></div><div id="relationshipTypeList" class="relationshipTypeList"></div></div><p class="settingsFootnote">Le fichier contient les personnes suivies et l'ensemble de leurs interactions. Il est enregistré dans les téléchargements de votre appareil.</p><p class="exportStatus" id="exportStatus" role="status" aria-live="polite"></p>
   </section>
 </div>
 <div class="overlay" id="deleteConfirmModal" role="dialog" aria-modal="true" aria-hidden="true">
@@ -85,7 +85,6 @@
 </div>
 
 
-<div class="overlay" id="deleteInteractionModal" role="dialog" aria-modal="true" aria-hidden="true"><section class="dialog deleteConfirmDialog"><div class="dialogTop"><div><div class="kicker">GESTION DE L’HISTORIQUE</div><h2>Supprimer cette interaction ?</h2></div><button type="button" class="iconButton" data-close="deleteInteractionModal" aria-label="Fermer">×</button></div><p class="settingsDescription" id="deleteInteractionText">Cette suppression est définitive.</p><div class="deleteConfirmActions"><button class="secondaryButton" id="cancelDeleteInteractionBtn" type="button">Annuler</button><button class="dangerButton" id="confirmDeleteInteractionBtn" type="button">Supprimer</button></div></section></div>
 <script src="app.js" defer></script>
 <script>
   if ("serviceWorker" in navigator && location.protocol === "https:") {
