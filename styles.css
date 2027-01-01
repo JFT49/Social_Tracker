@@ -55,3 +55,18 @@
 .profileHeader p{margin-top:5px}
 .profileHeader #detailBirth,.profileHeader #detailMeta{margin-top:4px}
 .settingsButton svg{width:22px;height:22px;stroke-width:1.75}
+
+/* Règles communes à toutes les tailles d'écran : les media queries ne doivent pas annuler l'alignement */
+.personCard{ text-align:center; }
+.personInfo{flex:1 1 0;min-width:0;align-items:center;text-align:center;}
+.personInfo>strong,.personInfo>span{width:100%;text-align:center;}
+.personInfo .personMeta{width:100%;justify-content:center;}
+.personInfo .lastExchange{width:100%;display:flex;flex-direction:row;justify-content:center;align-items:baseline;gap:5px;flex-wrap:nowrap;white-space:normal;}
+.personInfo .lastExchange>span,.personInfo .lastExchange>strong{display:inline;width:auto;text-align:center;}
+.profileHeader{width:100%;justify-content:center;text-align:center;}
+.profileCopy{width:100%;min-width:0;display:flex;flex-direction:column;align-items:center;text-align:center;}
+.profileHeader .kicker,.profileHeader h1,.profileHeader p{width:100%;text-align:center;}
+.profileHeader #detailBirth,.profileHeader #detailMeta{margin-left:auto;margin-right:auto;}
+.settingsButton{display:grid;place-items:center;}
+.settingsButton svg{display:block;width:23px;height:23px;overflow:visible;}
+.settingsButton svg path{transform-box:fill-box;transform-origin:center;}
