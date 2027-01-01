@@ -44,6 +44,7 @@
   <section class="detailPage hidden" id="detailView">
     <div class="profileHeader"><div class="profileCopy"><div class="kicker">FICHE PERSONNELLE</div><h1 id="detailName"></h1><p id="detailBirth"></p><p id="detailMeta"></p></div></div><div class="profileActions"><button class="editProfileButton" id="editPersonBtn" type="button">✎ Modifier les informations</button><button class="deleteProfileButton" id="deletePersonBtn" type="button"><svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m4 4v6m6-6v6"/></svg> Supprimer cette personne</button></div>
     <div class="detailStats"><div><span>INTERACTIONS</span><strong id="interactionCount">0</strong></div><div><span>DERNIER CONTACT</span><strong id="lastDays">—</strong></div><div><span>DEPUIS</span><strong id="lastDate">À venir</strong></div></div>
+    <div class="timeTotals"><div><span>TEMPS TOTAL DES APPELS</span><strong id="totalCallTime">0 min</strong></div><div><span>TEMPS TOTAL DES RENCONTRES</span><strong id="totalMeetingTime">0 min</strong></div></div>
     <div class="historyHeading"><div><div class="kicker">GARDER LE FIL</div><h2>Historique</h2></div><button class="primaryButton" id="newInteractionBtn" type="button"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg> Nouvelle interaction</button></div>
     <div class="historyCard" id="interactionList"></div>
   </section>
@@ -63,7 +64,7 @@
     <label>Type d'interaction<select id="interactionType"><option value="appel">Appel</option><option value="message">Message</option><option value="rencontre" selected>Rencontre</option></select></label>
     <label id="interactionDirectionField" class="hidden">Sens de l'échange<select id="interactionDirection"><option value="emis">Émis</option><option value="recu">Reçu</option></select></label>
     <label id="interactionPlaceField">Lieu de la rencontre<input id="interactionPlace" maxlength="160" placeholder="Ex. Restaurant, domicile…"></label>
-    <label>Durée (minutes)<div class="durationWrap"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><input id="duration" type="number" min="0" max="100000" value="30" required></div></label>
+    <label id="durationField">Durée (minutes)<div class="durationWrap"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><input id="duration" type="number" min="0" max="100000" value="30" required></div></label>
     <label>Occasion / désignation<input id="occasion" maxlength="160" required placeholder="Ex. Déjeuner, prendre des nouvelles…"></label>
     <p class="formError" id="interactionError" role="alert"></p><button class="primaryButton fullButton" id="saveInteractionBtn" type="submit">Enregistrer interaction</button><button class="dangerButton fullButton hidden" id="deleteInteractionBtn" type="button">Supprimer cette interaction</button>
   </form>
