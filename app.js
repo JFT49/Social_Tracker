@@ -36,7 +36,7 @@
   function formatDate(value) { const d = dateValue(value); return d && !Number.isNaN(d.getTime()) ? new Intl.DateTimeFormat("fr-FR",{day:"numeric",month:"long",year:"numeric"}).format(d) : "Date inconnue"; }
   function daysSince(value) { const d=dateValue(value), now=dateValue(today()); return d ? Math.max(0,Math.floor((now-d)/86400000)) : null; }
   function latest(person) { return (person.interactions || []).slice().sort((a,b)=>(b.date||"").localeCompare(a.date||""))[0] || null; }
-  function formatDuration(value) { const total=Math.max(0,Math.floor(Number(value)||0)); const hours=Math.floor(total/60),minutes=total%60; return [hours?hours+" h":"",minutes?minutes+" min":"",!hours&&!minutes?"0 min":""].filter(Boolean).join(" "); }
+  function formatDuration(value) { const total=Math.max(0,Math.floor(Number(value)||0)); const hours=Math.floor(total/60),minutes=total%60; return hours+" h "+minutes+" min"; }
   function escapeHtml(value) { return String(value ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
   function makeId() { return globalThis.crypto?.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2); }
 
@@ -74,8 +74,8 @@
     const interactions=person.interactions||[];
     const totalCalls=interactions.filter(item=>item.type==="appel").reduce((sum,item)=>sum+Math.max(0,Number(item.duration)||0),0);
     const totalMeetings=interactions.filter(item=>item.type==="rencontre").reduce((sum,item)=>sum+Math.max(0,Number(item.duration)||0),0);
-    $("totalCallTime").textContent=formatDuration(totalCalls);
-    $("totalMeetingTime").textContent=formatDuration(totalMeetings);
+    $("totalCallTime").innerHTML=symbols.appel+'<span>'+formatDuration(totalCalls)+'</span>';
+    $("totalMeetingTime").innerHTML=symbols.rencontre+'<span>'+formatDuration(totalMeetings)+'</span>';
     const items=interactions.slice().sort((a,b)=>(b.date||"").localeCompare(a.date||""));
     $("interactionList").innerHTML=items.length?items.map(item=>`<article class="interactionRow" data-interaction="${escapeHtml(item.id)}" role="button" tabindex="0" aria-label="Modifier cette interaction"><div class="interactionIcon" aria-hidden="true">${symbols[item.type]||"•"}</div><div class="interactionCopy"><strong>${escapeHtml(item.occasion||"Interaction")}</strong><span>${escapeHtml(formatDate(item.date))}${item.type==="appel"||item.type==="rencontre"?" · "+formatDuration(item.duration):""}</span>${item.type==="rencontre"&&item.place?'<span class="interactionExtra">Lieu : '+escapeHtml(item.place)+'</span>':""}${(item.type==="appel"||item.type==="message")&&item.direction?'<span class="interactionExtra">'+escapeHtml(item.direction==="emis"?"Émis":"Reçu")+'</span>':""}</div></article>`).join(""):`<div class="emptyHistory"><span class="emptySymbol" aria-hidden="true">▦</span><strong>Pas encore d'échange noté</strong><span>Votre premier contact apparaîtra ici.</span><button class="textButton" id="emptyInteractionBtn" type="button">Ajouter une interaction →</button></div>`;
     $("emptyInteractionBtn")?.addEventListener("click",openInteractionModal);
@@ -190,13 +190,12 @@
     const type=$("interactionType").value, isMeeting=type==="rencontre", isMessage=type==="message";
     $("interactionPlaceField").classList.toggle("hidden",!isMeeting);
     $("durationField").classList.toggle("hidden",isMessage);
-    $("duration").required=!isMessage;
     $("interactionDirectionField").classList.toggle("hidden",isMeeting);
-    $("interactionPlace").required=isMeeting;
-    $("interactionDirection").required=!isMeeting;
+    $("interactionPlace").required=false;
+    $("interactionDirection").required=false;
   }
-  function openInteractionModal() { state.editingInteractionId=null; $("interactionForm").reset(); $("interactionDate").value=today(); $("duration").value="30"; $("interactionType").value="rencontre"; $("interactionPlace").value=""; $("interactionDirection").value="emis"; updateInteractionFields(); $("interactionModalTitle").textContent="Nouvelle interaction"; $("saveInteractionBtn").textContent="Enregistrer interaction"; $("deleteInteractionBtn").classList.add("hidden"); showError("interactionError",""); openModal("interactionModal"); }
-  function editInteraction(id) { const p=state.people.find(x=>x.id===state.selectedId); const item=p?.interactions?.find(x=>x.id===id); if(!item)return; state.editingInteractionId=id; $("interactionDate").value=item.date||today(); $("interactionType").value=item.type||"rencontre"; $("duration").value=String(Number(item.duration)||0); $("occasion").value=item.occasion||""; $("interactionPlace").value=item.place||""; $("interactionDirection").value=item.direction||"emis"; updateInteractionFields(); $("interactionModalTitle").textContent="Modifier interaction"; $("saveInteractionBtn").textContent="Enregistrer les modifications"; $("deleteInteractionBtn").classList.remove("hidden"); showError("interactionError",""); openModal("interactionModal"); }
+  function openInteractionModal() { state.editingInteractionId=null; $("interactionForm").reset(); $("interactionDate").value=today(); $("durationHours").value="0"; $("durationMinutes").value="0"; $("interactionType").value="rencontre"; $("interactionPlace").value=""; $("interactionDirection").value="emis"; updateInteractionFields(); $("interactionModalTitle").textContent="Nouvelle interaction"; $("saveInteractionBtn").textContent="Enregistrer interaction"; $("deleteInteractionBtn").classList.add("hidden"); showError("interactionError",""); openModal("interactionModal"); }
+  function editInteraction(id) { const p=state.people.find(x=>x.id===state.selectedId); const item=p?.interactions?.find(x=>x.id===id); if(!item)return; state.editingInteractionId=id; $("interactionDate").value=item.date||today(); $("interactionType").value=item.type||"rencontre"; $("durationHours").value=String(Math.floor((Number(item.duration)||0)/60)); $("durationMinutes").value=String((Number(item.duration)||0)%60); $("occasion").value=item.occasion||""; $("interactionPlace").value=item.place||""; $("interactionDirection").value=item.direction||"emis"; updateInteractionFields(); $("interactionModalTitle").textContent="Modifier interaction"; $("saveInteractionBtn").textContent="Enregistrer les modifications"; $("deleteInteractionBtn").classList.remove("hidden"); showError("interactionError",""); openModal("interactionModal"); }
   function confirmDeleteInteraction() { const p=state.people.find(x=>x.id===state.selectedId); if(!p||!state.editingInteractionId)return; p.interactions=(p.interactions||[]).filter(x=>x.id!==state.editingInteractionId); state.editingInteractionId=null; persist(); closeModal("interactionModal"); renderDetail(); }
 
   $("personForm").addEventListener("submit",event=>{
@@ -208,15 +207,12 @@
   });
   $("interactionForm").addEventListener("submit",event=>{
     event.preventDefault();
-    const person=state.people.find(p=>p.id===state.selectedId),date=$("interactionDate").value,occasion=$("occasion").value.trim(),type=$("interactionType").value,duration=type==="message"?0:Number($("duration").value);
+    const person=state.people.find(p=>p.id===state.selectedId),date=$("interactionDate").value,occasion=$("occasion").value.trim(),type=$("interactionType").value,duration=type==="message"?0:(Math.max(0,Number($("durationHours").value)||0)*60+Math.max(0,Number($("durationMinutes").value)||0));
     if(!person)return;
     if(!date||date>today()){showError("interactionError","La date doit être renseignée et ne peut pas être dans le futur.");return;}
-    if(!occasion){showError("interactionError","Ajoute une occasion ou une petite désignation.");return;}
-    if(type!=="message"&&(!Number.isFinite(duration)||duration<0)){showError("interactionError","Renseigne une durée valide.");return;}
     person.interactions=person.interactions||[];
     const place=type==="rencontre"?$("interactionPlace").value.trim():"";
     const direction=(type==="appel"||type==="message")?$("interactionDirection").value:"";
-    if(type==="rencontre"&&!place){showError("interactionError","Renseigne le lieu de la rencontre.");return;}
     const updated={date,type,duration,occasion,place,direction}; if(state.editingInteractionId) { const existing=person.interactions.find(x=>x.id===state.editingInteractionId); if(!existing)return; Object.assign(existing,updated); } else { person.interactions.push({id:makeId(),...updated}); } state.editingInteractionId=null; persist(); closeModal("interactionModal"); renderDetail();
   });
   $("searchInput").addEventListener("input",event=>{state.search=event.target.value;renderHome();const input=$("searchInput");input.focus();input.setSelectionRange(input.value.length,input.value.length);});
