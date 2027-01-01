@@ -86,3 +86,6 @@
 .durationInputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;width:100%}.dialog .durationInputs label{margin:0;gap:6px}.timeTotals{display:flex;flex-direction:column;gap:10px;margin:-14px 0 27px}.timeTotals .timeTotalItem{display:flex;align-items:center;gap:11px;min-width:0;padding:12px 14px;border:1px solid var(--border);border-radius:13px;background:var(--card);color:var(--primary)}.timeTotalItem svg{display:block;width:21px;height:21px;flex:0 0 21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.timeTotalItem span{font-size:14px;font-weight:600;color:var(--foreground)}.dataFileButton#exportBtn{margin-top:24px}
 
 .durationField{display:flex;flex-direction:column;gap:7px;margin:12px 0}.durationField>.fieldLabel{font-size:11px;font-weight:700;color:var(--foreground)}
+
+/* Ajustements demandés : rapprocher le bouton Exporter du compteur */
+.dataFileButton#exportBtn{margin-top:12px}
