@@ -135,3 +135,13 @@
 .timeResetButton svg{display:block;width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .timeResetButton:hover,.timeResetButton:focus-visible{background:var(--secondary);outline:none}
 @media(max-width:360px){.timeResetButton{flex-basis:22px;width:22px;height:22px;padding:2px}.timeResetButton svg{width:14px;height:14px}}
+
+
+/* Correctif visibilité fiche personnelle : paramètres, historique et réinitialisation */
+.topbar #personTopSettingsBtn:not(.hidden){display:grid!important;visibility:visible!important;opacity:1!important;}
+#detailView #interactionList{display:block!important;visibility:visible!important;min-height:44px;}
+#detailView .historyHeading{display:flex!important;visibility:visible!important;}
+#detailView .timeResetButton{display:grid!important;visibility:visible!important;opacity:1!important;}
+#detailView .timeSince{display:flex!important;align-items:center;gap:4px;width:100%;min-width:0;}
+#detailView .timeSince>span{flex:0 0 auto;color:var(--muted-foreground);font-size:10px;}
+#detailView .timeSince input{flex:1 1 auto;width:1%;min-width:0;}
