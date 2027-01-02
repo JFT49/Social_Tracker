@@ -74,14 +74,15 @@
     $("lastDays").textContent=days===null?"—":days+" j";
     $("lastDate").textContent=last?formatDate(last.date):"À venir";
     const interactions=person.interactions||[];
-    const totalCalls=interactions.filter(item=>item.type==="appel").reduce((sum,item)=>sum+Math.max(0,Number(item.duration)||0),0);
-    const totalMeetings=interactions.filter(item=>item.type==="rencontre").reduce((sum,item)=>sum+Math.max(0,Number(item.duration)||0),0);
     const firstDateFor=type=>interactions.filter(item=>item.type===type&&item.date).map(item=>item.date).sort()[0]||"";
     const savedDates=person.timeStartDates&&typeof person.timeStartDates==="object"?person.timeStartDates:{};
     const callStart=savedDates.appel||firstDateFor("appel");
     const meetingStart=savedDates.rencontre||firstDateFor("rencontre");
-    $("totalCallTime").innerHTML='<div class="timeTotalMain">'+symbols.appel+'<span>'+formatDuration(totalCalls)+'</span></div><div class="timeSince"><span>Depuis</span><input type="date" data-time-start="appel" aria-label="Date de départ du compteur des appels" max="'+today()+'" value="'+escapeHtml(callStart)+'"><button class="timeResetButton" type="button" data-time-reset="appel" aria-label="Rétablir la date de première interaction" title="Rétablir la date de première interaction"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2.6 6.4M3 4v7h7"/></svg></button></div>';
-    $("totalMeetingTime").innerHTML='<div class="timeTotalMain">'+symbols.rencontre+'<span>'+formatDuration(totalMeetings)+'</span></div><div class="timeSince"><span>Depuis</span><input type="date" data-time-start="rencontre" aria-label="Date de départ du compteur des rencontres" max="'+today()+'" value="'+escapeHtml(meetingStart)+'"><button class="timeResetButton" type="button" data-time-reset="rencontre" aria-label="Rétablir la date de première interaction" title="Rétablir la date de première interaction"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2.6 6.4M3 4v7h7"/></svg></button></div>';
+    const totalFor=(type,startDate)=>interactions.filter(item=>item.type===type&&(!startDate||(item.date||"")>=startDate)).reduce((sum,item)=>sum+Math.max(0,Number(item.duration)||0),0);
+    const totalCalls=totalFor("appel",callStart);
+    const totalMeetings=totalFor("rencontre",meetingStart);
+    $("totalCallTime").innerHTML='<div class="timeTotalMain">'+symbols.appel+'<span>'+formatDuration(totalCalls)+'</span><button class="timeResetButton" type="button" data-time-reset="appel" aria-label="Rétablir la date de première interaction" title="Rétablir la date de première interaction"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2.6 6.4M3 4v7h7"/></svg></button></div><div class="timeSince"><span>Depuis</span><input type="date" data-time-start="appel" aria-label="Date de départ du compteur des appels" max="'+today()+'" value="'+escapeHtml(callStart)+'"></div>';
+    $("totalMeetingTime").innerHTML='<div class="timeTotalMain">'+symbols.rencontre+'<span>'+formatDuration(totalMeetings)+'</span><button class="timeResetButton" type="button" data-time-reset="rencontre" aria-label="Rétablir la date de première interaction" title="Rétablir la date de première interaction"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2.6 6.4M3 4v7h7"/></svg></button></div><div class="timeSince"><span>Depuis</span><input type="date" data-time-start="rencontre" aria-label="Date de départ du compteur des rencontres" max="'+today()+'" value="'+escapeHtml(meetingStart)+'"></div>';
     $("detailView").querySelectorAll("[data-time-reset]").forEach(button=>button.addEventListener("click",()=>{
       const type=button.dataset.timeReset;
       person.timeStartDates=person.timeStartDates&&typeof person.timeStartDates==="object"?person.timeStartDates:{};
@@ -91,6 +92,7 @@
       const input=$("detailView").querySelector('[data-time-start="'+type+'"]');
       if(input) input.value=first;
       persist();
+      renderDetail();
     }));
     $("detailView").querySelectorAll("[data-time-start]").forEach(input=>input.addEventListener("change",()=>{
       const type=input.dataset.timeStart;
@@ -98,6 +100,7 @@
       if(input.value) person.timeStartDates[type]=input.value; else delete person.timeStartDates[type];
       if(!Object.keys(person.timeStartDates).length) delete person.timeStartDates;
       persist();
+      renderDetail();
     }));
 
     const items=interactions.slice().sort((a,b)=>(b.date||"").localeCompare(a.date||""));
