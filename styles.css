@@ -145,3 +145,13 @@
 #detailView .timeSince{display:flex!important;align-items:center;gap:4px;width:100%;min-width:0;}
 #detailView .timeSince>span{flex:0 0 auto;color:var(--muted-foreground);font-size:10px;}
 #detailView .timeSince input{flex:1 1 auto;width:1%;min-width:0;}
+
+
+/* Lisibilité des noms et disposition des compteurs */
+.personInfo>strong{font-family:var(--font-family-base)!important;font-size:15px!important;font-weight:600!important;letter-spacing:.015em!important;line-height:1.35!important;}
+@media(max-width:360px){.personInfo>strong{font-size:14px!important;letter-spacing:.01em!important;}}
+#detailView .timeTotalMain{display:flex;align-items:center;justify-content:flex-start;width:100%;gap:8px;}
+#detailView .timeTotalMain>span{white-space:nowrap;}
+#detailView .timeTotalMain .timeResetButton{margin-left:auto;}
+#detailView .timeSince{display:flex;align-items:center;width:100%;}
+#detailView .timeSince input{flex:1 1 auto;width:1%;}
