@@ -74,8 +74,20 @@
     const interactions=person.interactions||[];
     const totalCalls=interactions.filter(item=>item.type==="appel").reduce((sum,item)=>sum+Math.max(0,Number(item.duration)||0),0);
     const totalMeetings=interactions.filter(item=>item.type==="rencontre").reduce((sum,item)=>sum+Math.max(0,Number(item.duration)||0),0);
-    $("totalCallTime").innerHTML=symbols.appel+'<span>'+formatDuration(totalCalls)+'</span>';
-    $("totalMeetingTime").innerHTML=symbols.rencontre+'<span>'+formatDuration(totalMeetings)+'</span>';
+    const firstDateFor=type=>interactions.filter(item=>item.type===type&&item.date).map(item=>item.date).sort()[0]||"";
+    const savedDates=person.timeStartDates&&typeof person.timeStartDates==="object"?person.timeStartDates:{};
+    const callStart=savedDates.appel||firstDateFor("appel");
+    const meetingStart=savedDates.rencontre||firstDateFor("rencontre");
+    $("totalCallTime").innerHTML='<div class="timeTotalMain">'+symbols.appel+'<span>'+formatDuration(totalCalls)+'</span></div><label class="timeSince">Depuis <input type="date" data-time-start="appel" aria-label="Date de départ du compteur des appels" max="'+today()+'" value="'+escapeHtml(callStart)+'"></label>';
+    $("totalMeetingTime").innerHTML='<div class="timeTotalMain">'+symbols.rencontre+'<span>'+formatDuration(totalMeetings)+'</span></div><label class="timeSince">Depuis <input type="date" data-time-start="rencontre" aria-label="Date de départ du compteur des rencontres" max="'+today()+'" value="'+escapeHtml(meetingStart)+'"></label>';
+    $("detailView").querySelectorAll("[data-time-start]").forEach(input=>input.addEventListener("change",()=>{
+      const type=input.dataset.timeStart;
+      person.timeStartDates=person.timeStartDates&&typeof person.timeStartDates==="object"?person.timeStartDates:{};
+      if(input.value) person.timeStartDates[type]=input.value; else delete person.timeStartDates[type];
+      if(!Object.keys(person.timeStartDates).length) delete person.timeStartDates;
+      persist();
+    }));
+    $("personSettingsBtn").onclick=()=>openModal("personSettingsModal");
     const items=interactions.slice().sort((a,b)=>(b.date||"").localeCompare(a.date||""));
     $("interactionList").innerHTML=items.length?items.map(item=>`<article class="interactionRow" data-interaction="${escapeHtml(item.id)}" role="button" tabindex="0" aria-label="Modifier cette interaction"><div class="interactionIcon" aria-hidden="true">${symbols[item.type]||"•"}</div><div class="interactionCopy"><strong>${escapeHtml(item.occasion||"Interaction")}</strong><span>${escapeHtml(formatDate(item.date))}${item.type==="appel"||item.type==="rencontre"?" · "+formatDuration(item.duration):""}</span>${item.type==="rencontre"&&item.place?'<span class="interactionExtra">Lieu : '+escapeHtml(item.place)+'</span>':""}${(item.type==="appel"||item.type==="message")&&item.direction?'<span class="interactionExtra">'+escapeHtml(item.direction==="emis"?"Émis":"Reçu")+'</span>':""}</div></article>`).join(""):`<div class="emptyHistory"><span class="emptySymbol" aria-hidden="true">▦</span><strong>Pas encore d'échange noté</strong><span>Votre premier contact apparaîtra ici.</span><button class="textButton" id="emptyInteractionBtn" type="button">Ajouter une interaction →</button></div>`;
     $("emptyInteractionBtn")?.addEventListener("click",openInteractionModal);
@@ -123,6 +135,23 @@
       status.textContent="L'export n'a pas pu être lancé. Réessayez depuis le navigateur.";
     }
   }
+  function exportCurrentPerson() {
+    const person=state.people.find(item=>item.id===state.selectedId);
+    if(!person)return;
+    const now=new Date();
+    const date=[now.getFullYear(),String(now.getMonth()+1).padStart(2,"0"),String(now.getDate()).padStart(2,"0")].join("-");
+    const safePart=value=>String(value||"").trim().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").replace(/[^a-zA-Z0-9-]+/g,"_").replace(/^_+|_+$/g,"")||"Sans_nom";
+    const filename="ST_"+safePart(person.firstName)+"_"+safePart(person.lastName).toUpperCase()+"_"+date+".json";
+    const payload={application:"Social Tracker",version:1,exportedAt:now.toISOString(),people:[person]};
+    const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json;charset=utf-8"});
+    const url=URL.createObjectURL(blob);
+    const link=document.createElement("a");
+    link.href=url; link.download=filename; link.style.display="none";
+    document.body.appendChild(link); link.click(); link.remove();
+    window.setTimeout(()=>URL.revokeObjectURL(url),60000);
+    $("personExportStatus").textContent="Export lancé : "+filename;
+    $("personExportStatus").classList.remove("hidden");
+  }
   function importPeople(parsed) {
     // Aucun contrôle de doublon ni validation des fiches : chaque entrée est ajoutée.
     const people=Array.isArray(parsed)?parsed:
@@ -169,12 +198,14 @@
   function closeModal(id) {
     const modal=$(id); modal.classList.remove("open"); modal.setAttribute("aria-hidden","true");
     if(id==="settingsModal"){$("exportStatus").textContent="";$("exportStatus").classList.add("hidden");}
+    if(id==="personSettingsModal"){$("personExportStatus").textContent="";$("personExportStatus").classList.add("hidden");}
     if(!document.querySelector(".overlay.open")) document.body.classList.remove("modal-open");
   }
   function showError(id,message) { const el=$(id); el.textContent=message; el.classList.toggle("visible",Boolean(message)); }
 
   $("settingsBtn").addEventListener("click",openSettings);
   $("exportBtn").addEventListener("click",exportAllData);
+  $("exportPersonBtn").addEventListener("click",exportCurrentPerson);
   $("importBtn").addEventListener("click",()=> $("importFileInput").click());
   $("importFileInput").addEventListener("change",event=>readImportFile(event.target.files?.[0]));
   $("confirmDeleteBtn").addEventListener("click",confirmDeletePerson);
