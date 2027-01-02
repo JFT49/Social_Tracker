@@ -140,7 +140,7 @@
     if(!person)return;
     const now=new Date();
     const date=[now.getFullYear(),String(now.getMonth()+1).padStart(2,"0"),String(now.getDate()).padStart(2,"0")].join("-");
-    const safePart=value=>String(value||"").trim().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").replace(/[^a-zA-Z0-9-]+/g,"_").replace(/^_+|_+$/g,"")||"Sans_nom";
+    const safePart=value=>String(value||"").trim().replace(/[<>:"/\\|?*]+/g,"_").replace(/\s+/g,"_").replace(/^_+|_+$/g,"")||"Sans_nom";
     const filename="ST_"+safePart(person.firstName)+"_"+safePart(person.lastName).toUpperCase()+"_"+date+".json";
     const payload={application:"Social Tracker",version:1,exportedAt:now.toISOString(),people:[person]};
     const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json;charset=utf-8"});
