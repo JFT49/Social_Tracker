@@ -57,6 +57,8 @@
     $("emptyAddBtn")?.addEventListener("click",()=>$("newPersonBtn").click());
   }
   function renderDetail() {
+    $("personTopSettingsBtn").classList.remove("hidden");
+    $("settingsBtn").classList.add("hidden");
     const person=state.people.find(p=>p.id===state.selectedId);
     if(!person){showHome();return;}
     const last=latest(person), days=last?daysSince(last.date):null;
@@ -78,8 +80,8 @@
     const savedDates=person.timeStartDates&&typeof person.timeStartDates==="object"?person.timeStartDates:{};
     const callStart=savedDates.appel||firstDateFor("appel");
     const meetingStart=savedDates.rencontre||firstDateFor("rencontre");
-    $("totalCallTime").innerHTML='<div class="timeTotalMain">'+symbols.appel+'<span>'+formatDuration(totalCalls)+'</span></div><label class="timeSince">Depuis <input type="date" data-time-start="appel" aria-label="Date de départ du compteur des appels" max="'+today()+'" value="'+escapeHtml(callStart)+'"><button class="timeResetButton" type="button" data-time-reset="appel" aria-label="Rétablir la date de première interaction" title="Rétablir la date de première interaction"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2.6 6.4M3 4v7h7"/></svg></button></label>';
-    $("totalMeetingTime").innerHTML='<div class="timeTotalMain">'+symbols.rencontre+'<span>'+formatDuration(totalMeetings)+'</span></div><label class="timeSince">Depuis <input type="date" data-time-start="rencontre" aria-label="Date de départ du compteur des rencontres" max="'+today()+'" value="'+escapeHtml(meetingStart)+'"><button class="timeResetButton" type="button" data-time-reset="rencontre" aria-label="Rétablir la date de première interaction" title="Rétablir la date de première interaction"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2.6 6.4M3 4v7h7"/></svg></button></label>';
+    $("totalCallTime").innerHTML='<div class="timeTotalMain">'+symbols.appel+'<span>'+formatDuration(totalCalls)+'</span></div><div class="timeSince"><span>Depuis</span><input type="date" data-time-start="appel" aria-label="Date de départ du compteur des appels" max="'+today()+'" value="'+escapeHtml(callStart)+'"><button class="timeResetButton" type="button" data-time-reset="appel" aria-label="Rétablir la date de première interaction" title="Rétablir la date de première interaction"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2.6 6.4M3 4v7h7"/></svg></button></div>';
+    $("totalMeetingTime").innerHTML='<div class="timeTotalMain">'+symbols.rencontre+'<span>'+formatDuration(totalMeetings)+'</span></div><div class="timeSince"><span>Depuis</span><input type="date" data-time-start="rencontre" aria-label="Date de départ du compteur des rencontres" max="'+today()+'" value="'+escapeHtml(meetingStart)+'"><button class="timeResetButton" type="button" data-time-reset="rencontre" aria-label="Rétablir la date de première interaction" title="Rétablir la date de première interaction"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2.6 6.4M3 4v7h7"/></svg></button></div>';
     $("detailView").querySelectorAll("[data-time-reset]").forEach(button=>button.addEventListener("click",()=>{
       const type=button.dataset.timeReset;
       person.timeStartDates=person.timeStartDates&&typeof person.timeStartDates==="object"?person.timeStartDates:{};
