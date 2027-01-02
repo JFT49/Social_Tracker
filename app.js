@@ -78,8 +78,18 @@
     const savedDates=person.timeStartDates&&typeof person.timeStartDates==="object"?person.timeStartDates:{};
     const callStart=savedDates.appel||firstDateFor("appel");
     const meetingStart=savedDates.rencontre||firstDateFor("rencontre");
-    $("totalCallTime").innerHTML='<div class="timeTotalMain">'+symbols.appel+'<span>'+formatDuration(totalCalls)+'</span></div><label class="timeSince">Depuis <input type="date" data-time-start="appel" aria-label="Date de départ du compteur des appels" max="'+today()+'" value="'+escapeHtml(callStart)+'"></label>';
-    $("totalMeetingTime").innerHTML='<div class="timeTotalMain">'+symbols.rencontre+'<span>'+formatDuration(totalMeetings)+'</span></div><label class="timeSince">Depuis <input type="date" data-time-start="rencontre" aria-label="Date de départ du compteur des rencontres" max="'+today()+'" value="'+escapeHtml(meetingStart)+'"></label>';
+    $("totalCallTime").innerHTML='<div class="timeTotalMain">'+symbols.appel+'<span>'+formatDuration(totalCalls)+'</span></div><label class="timeSince">Depuis <input type="date" data-time-start="appel" aria-label="Date de départ du compteur des appels" max="'+today()+'" value="'+escapeHtml(callStart)+'"><button class="timeResetButton" type="button" data-time-reset="appel" aria-label="Rétablir la date de première interaction" title="Rétablir la date de première interaction"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2.6 6.4M3 4v7h7"/></svg></button></label>';
+    $("totalMeetingTime").innerHTML='<div class="timeTotalMain">'+symbols.rencontre+'<span>'+formatDuration(totalMeetings)+'</span></div><label class="timeSince">Depuis <input type="date" data-time-start="rencontre" aria-label="Date de départ du compteur des rencontres" max="'+today()+'" value="'+escapeHtml(meetingStart)+'"><button class="timeResetButton" type="button" data-time-reset="rencontre" aria-label="Rétablir la date de première interaction" title="Rétablir la date de première interaction"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2.6 6.4M3 4v7h7"/></svg></button></label>';
+    $("detailView").querySelectorAll("[data-time-reset]").forEach(button=>button.addEventListener("click",()=>{
+      const type=button.dataset.timeReset;
+      person.timeStartDates=person.timeStartDates&&typeof person.timeStartDates==="object"?person.timeStartDates:{};
+      delete person.timeStartDates[type];
+      if(!Object.keys(person.timeStartDates).length) delete person.timeStartDates;
+      const first=interactions.filter(item=>item.type===type&&item.date).map(item=>item.date).sort()[0]||"";
+      const input=$("detailView").querySelector('[data-time-start="'+type+'"]');
+      if(input) input.value=first;
+      persist();
+    }));
     $("detailView").querySelectorAll("[data-time-start]").forEach(input=>input.addEventListener("change",()=>{
       const type=input.dataset.timeStart;
       person.timeStartDates=person.timeStartDates&&typeof person.timeStartDates==="object"?person.timeStartDates:{};
@@ -87,7 +97,7 @@
       if(!Object.keys(person.timeStartDates).length) delete person.timeStartDates;
       persist();
     }));
-    $("personSettingsBtn").onclick=()=>openModal("personSettingsModal");
+
     const items=interactions.slice().sort((a,b)=>(b.date||"").localeCompare(a.date||""));
     $("interactionList").innerHTML=items.length?items.map(item=>`<article class="interactionRow" data-interaction="${escapeHtml(item.id)}" role="button" tabindex="0" aria-label="Modifier cette interaction"><div class="interactionIcon" aria-hidden="true">${symbols[item.type]||"•"}</div><div class="interactionCopy"><strong>${escapeHtml(item.occasion||"Interaction")}</strong><span>${escapeHtml(formatDate(item.date))}${item.type==="appel"||item.type==="rencontre"?" · "+formatDuration(item.duration):""}</span>${item.type==="rencontre"&&item.place?'<span class="interactionExtra">Lieu : '+escapeHtml(item.place)+'</span>':""}${(item.type==="appel"||item.type==="message")&&item.direction?'<span class="interactionExtra">'+escapeHtml(item.direction==="emis"?"Émis":"Reçu")+'</span>':""}</div></article>`).join(""):`<div class="emptyHistory"><span class="emptySymbol" aria-hidden="true">▦</span><strong>Pas encore d'échange noté</strong><span>Votre premier contact apparaîtra ici.</span><button class="textButton" id="emptyInteractionBtn" type="button">Ajouter une interaction →</button></div>`;
     $("emptyInteractionBtn")?.addEventListener("click",openInteractionModal);
@@ -118,7 +128,8 @@
       const now=new Date();
       const date=[now.getFullYear(),String(now.getMonth()+1).padStart(2,"0"),String(now.getDate()).padStart(2,"0")].join("-");
       const count=state.people.length;
-      const payload={application:"Social Tracker",version:1,exportedAt:now.toISOString(),people:state.people};
+      const exportPeople=state.people.map(({timeStartDates,...person})=>person);
+      const payload={application:"Social Tracker",version:1,exportedAt:now.toISOString(),people:exportPeople};
       const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json;charset=utf-8"});
       const url=URL.createObjectURL(blob);
       const link=document.createElement("a");
@@ -142,7 +153,8 @@
     const date=[now.getFullYear(),String(now.getMonth()+1).padStart(2,"0"),String(now.getDate()).padStart(2,"0")].join("-");
     const safePart=value=>String(value||"").trim().replace(/[<>:"/\\|?*]+/g,"_").replace(/\s+/g,"_").replace(/^_+|_+$/g,"")||"Sans_nom";
     const filename="ST_"+safePart(person.firstName)+"_"+safePart(person.lastName).toUpperCase()+"_"+date+".json";
-    const payload={application:"Social Tracker",version:1,exportedAt:now.toISOString(),people:[person]};
+    const {timeStartDates,...exportPerson}=person;
+    const payload={application:"Social Tracker",version:1,exportedAt:now.toISOString(),people:[exportPerson]};
     const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json;charset=utf-8"});
     const url=URL.createObjectURL(blob);
     const link=document.createElement("a");
@@ -160,6 +172,7 @@
     const imported=people.map(person=>{
       const copy=person&&typeof person==="object"?{...person}:{};
       copy.id=makeId();
+      delete copy.timeStartDates;
       copy.firstName=copy.firstName??"";
       copy.lastName=copy.lastName??"";
       copy.interactions=(Array.isArray(copy.interactions)?copy.interactions:[]).map(item=>({
@@ -188,8 +201,8 @@
     $("importFileInput").value="";
   }
   function openSettings() {$("settingsPeopleCount").textContent=String(state.people.length);$("exportStatus").textContent="";$("exportStatus").classList.add("hidden");renderRelationshipSettings();openModal("settingsModal");}
-  function openPerson(id) { state.selectedId=id; $("settingsBtn").classList.add("hidden"); $("homeView").classList.add("hidden"); $("detailView").classList.remove("hidden"); $("backBtn").classList.remove("hidden"); renderDetail(); window.scrollTo({top:0,behavior:"auto"}); }
-  function showHome() { state.selectedId=null; $("settingsBtn").classList.remove("hidden"); $("detailView").classList.add("hidden"); $("homeView").classList.remove("hidden"); $("backBtn").classList.add("hidden"); renderHome(); window.scrollTo({top:0,behavior:"auto"}); }
+  function openPerson(id) { state.selectedId=id; $("settingsBtn").classList.add("hidden"); $("personTopSettingsBtn").classList.remove("hidden"); $("homeView").classList.add("hidden"); $("detailView").classList.remove("hidden"); $("backBtn").classList.remove("hidden"); renderDetail(); window.scrollTo({top:0,behavior:"auto"}); }
+  function showHome() { state.selectedId=null; $("settingsBtn").classList.remove("hidden"); $("personTopSettingsBtn").classList.add("hidden"); $("detailView").classList.add("hidden"); $("homeView").classList.remove("hidden"); $("backBtn").classList.add("hidden"); renderHome(); window.scrollTo({top:0,behavior:"auto"}); }
 
   function openModal(id) {
     const modal=$(id); modal.classList.add("open"); modal.setAttribute("aria-hidden","false"); document.body.classList.add("modal-open");
@@ -204,6 +217,7 @@
   function showError(id,message) { const el=$(id); el.textContent=message; el.classList.toggle("visible",Boolean(message)); }
 
   $("settingsBtn").addEventListener("click",openSettings);
+  $("personTopSettingsBtn").addEventListener("click",()=>openModal("personSettingsModal"));
   $("exportBtn").addEventListener("click",exportAllData);
   $("exportPersonBtn").addEventListener("click",exportCurrentPerson);
   $("importBtn").addEventListener("click",()=> $("importFileInput").click());
