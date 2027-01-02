@@ -102,3 +102,22 @@
 .timeTotals .timeTotalItem{align-items:center}
 .timeTotals .timeTotalItem svg{display:block;align-self:center;margin:0;vertical-align:middle}
 .timeTotals .timeTotalItem span{display:block;margin:0;line-height:1.2;}
+
+
+/* Noms des personnes : même typographie éditoriale que les fiches personnelles */
+.personInfo>strong{font-family:var(--font-family-display);font-size:17px;font-weight:400;line-height:1.2;color:var(--foreground)}
+@media(max-width:360px){.personInfo>strong{font-size:15px}}
+
+/* Paramètres et export individuel dans la fiche */
+.profileActions .profileSettingsButton{flex:0 0 42px;width:42px;height:42px;min-height:42px;padding:0}
+.profileActions .profileSettingsButton svg{width:21px;height:21px}
+.profileActions{align-items:center}
+
+/* Date de départ réglable pour chaque compteur */
+.timeTotals .timeTotalItem{flex-direction:column;align-items:flex-start;justify-content:center;gap:8px;min-width:0}
+.timeTotalMain{display:flex;align-items:center;justify-content:center;gap:7px;min-width:0}
+.timeTotalMain svg{display:block;flex:0 0 18px;width:18px;height:18px}
+.timeTotalMain span{display:block;min-width:0;margin:0;line-height:1.2;white-space:nowrap}
+.timeSince{display:flex;align-items:center;gap:4px;width:100%;min-width:0;color:var(--muted-foreground);font-size:10px;font-weight:500;letter-spacing:0}
+.timeSince input{display:block;flex:1;min-width:0;width:100%;max-width:100%;padding:4px 3px;border:1px solid var(--border);border-radius:6px;background:var(--background);color:var(--foreground);font:inherit;font-size:10px;letter-spacing:0}
+@media(max-width:360px){.timeSince{font-size:9px;gap:3px}.timeSince input{font-size:9px;padding:4px 2px}.timeTotals .timeTotalItem{padding:9px 5px}}
